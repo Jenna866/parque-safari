@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Nueva venta · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div id="pos"
+     data-puede-cambiar-precio="{% if puede_cambiar_precio %}1{% else %}0{% endif %}">
+
+    <div class="page-head">
+        <div>
+            <span class="section-tag">{% if punto %}{{ punto.nombre }}{% else %}Punto de venta{% endif %}</span>
+            <h2>{% if pedido_base %}Agregar al pedido {{ pedido_base.codigo }} · Mesa {{ pedido_base.mesa.codigo }}{% elif solo_mesero %}Nuevo pedido en mesa{% else %}Nueva venta{% endif %}</h2>
+            <p>{% if pedido_base %}Toca los productos que pidieron ahora. A cocina y barra solo llega lo nuevo.{% elif solo_mesero %}Toca los productos, elige la mesa y envía el pedido a cocina y barra. El cobro lo hace caja al final.{% else %}Toca los productos para agregarlos al pedido.{% endif %}</p>
+        </div>
+        <div class="page-head__actions">
+            {% if pedido_base %}
+            <a href="{% url 'mesas' %}" class="button button--secondary">Volver a Mesas</a>
+            {% else %}
+            <div class="segmented" aria-label="Punto de venta">
+                {% for p in puntos %}
+                    <a href="{% url 'nueva_venta' %}?punto={{ p.id }}"
+                       class="segmented__link {% if punto and p.id == punto.id %}is-active{% endif %}">{{ p.nombre }}</a>
+                {% empty %}
+                    <span class="text-muted px-3">No hay puntos de venta activos.</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="#panel-carrito" class="barra-pedido d-xl-none" id="barra-pedido">
+        <span class="js-unidades-pedido">0 productos</span>
+        <strong>Ver pedido · <span class="js-total-pedido">$0</span></strong>
+    </a>
+
+    <form method="post" id="form-venta" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="punto_venta"
+               value="{% if punto %}{{ punto.id }}{% endif %}">
+        <input type="hidden" name="carrito" id="carrito" value="[]">
+
+        <div class="row g-3">
+            <!-- ------------------- Productos ------------------- -->
+            <div class="col-12 col-xl-8">
+                {% regroup items_menu by producto.categoria as grupos %}
+
+                {% if grupos %}
+                <div class="catalog__tools">
+                    <label class="search">
+                        {% icono "buscar" %}
+                        <input type="search" id="buscar-producto" placeholder="Buscar producto" autocomplete="off">
+                    </label>
+                </div>
+                <div class="category-tabs" id="filtro-categorias">
+                    <button type="button" class="is-active" data-categoria="todas">Todos</button>
+                    {% for grupo in grupos %}
+                        <button type="button" data-categoria="{{ forloop.counter }}">{{ grupo.grouper|default:"Sin categoría" }}</button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="product-grid">
+                {% for grupo in grupos %}
+                    {% cycle "art--orange" "art--gold" "art--green" "art--sand" as color_arte silent %}
+                    {% for item in grupo.list %}
+                        <button type="button"
+                                class="btn-producto product-card"
+                                data-id="{{ item.producto.id }}"
+                                data-nombre="{{ item.producto.nombre }}"
+                                data-precio="{{ item.producto.precio }}"
+                                data-tipo="{{ item.producto.tipo }}"
+                                data-grupo="{{ forloop.parentloop.counter }}">
+                            <span class="product-card__art {{ color_arte }}">{% ilustracion item.producto %}</span>
+                            <span class="product-card__plus">{% icono "mas" 18 %}</span>
+                            <span class="product-card__info">
+                                <small>{{ grupo.grouper|default:"Sin categoría" }} · {{ item.producto.get_tipo_display }}</small>
+                                <strong class="nombre">{{ item.producto.nombre }}</strong>
+                                <b class="precio">{{ item.producto.precio|pesos }}</b>
+                            </span>
+                        </button>
+                    {% endfor %}
+                {% empty %}
+                    <div class="message message--locked">
+                        {% icono "cerrar" %}
+                        <span>Este punto de venta no tiene productos en su menú. Un administrador debe configurarlo en «Menús».</span>
+                    </div>
+                {% endfor %}
+                </div>
+            </div>
+
+            <!-- ------------------- Carrito ------------------- -->
+            <div class="col-12 col-xl-4">
+                <div class="panel panel-carrito" id="panel-carrito">
+                    <div class="panel__head">
+                        <div>
+                            <span>Pedido actual</span>
+                            <h3>Detalle de la venta</h3>
+                        </div>
+                    </div>
+
+                    <div id="lista-carrito"></div>
+                    <p id="carrito-vacio" class="text-muted small">
+                        Toca los productos para agregarlos.
+                    </p>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal</span>
+                        <strong id="subtotal-venta">$0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-danger">
+                        <span>Descuento</span>
+                        <strong id="descuento-venta">- $0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-end mt-2">
+                        <span class="fw-bold">Total</span>
+                        <span class="total-venta" id="total-venta">$0</span>
+                    </div>
+
+                    <hr>
+
+                    {% if pedido_base %}
+                        <input type="hidden" name="tipo" value="mesa">
+                        <input type="hidden" name="agregar_a" value="{{ pedido_base.id }}">
+                        <div class="alert alert-info small mb-2">
+                            Cuenta actual de la mesa {{ pedido_base.mesa.codigo }}:
+                            <strong>{{ pedido_base.total|pesos }}</strong>.
+                            Lo que elijas se suma a esa cuenta y se cobra al final.
+                        </div>
+                    {% else %}
+                    {% if solo_mesero %}
+                        <input type="hidden" name="tipo" value="mesa">
+                        <div class="mb-2" id="bloque-mesa">
+                            <label for="mesa" class="form-label">Mesa</label>
+<div class="input-group">
+                                <input type="text" name="mesa" id="mesa" class="form-control text-uppercase"
+                                       list="lista-mesas" maxlength="7" autocomplete="off"
+                                       placeholder="Ej. A5"
+                                       value="{{ mesa_inicial|default:'' }}">
+                                <button type="button" class="btn btn-outline-secondary" id="mesa-auto"
+                                        {% if not mesas %}disabled{% endif %}>Primera libre</button>
+                            </div>
+                            <datalist id="lista-mesas">
+                                {% for m in mesas %}<option value="{{ m.codigo }}">Mesa {{ m.codigo }} · libre</option>{% endfor %}
+                            </datalist>
+                            <p class="small mt-1 mb-0 {% if mesas %}text-muted{% else %}text-danger{% endif %}">
+                                {% if mesas %}Libres: {% for m in mesas %}{{ m.codigo }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}No hay mesas libres en este momento.{% endif %}
+                            </p>
+                            <p class="text-muted small mt-1 mb-0">
+                                El pedido queda por cobrar y la mesa ocupada.
+                            </p>
+                        </div>
+                    {% elif punto and punto.usa_mesas %}
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">Tipo de venta</label>
+                        <div class="d-flex gap-2">
+                            <input type="radio" class="btn-check" name="tipo"
+                                   id="tipo-rapida" value="rapida" {% if tipo_inicial != "mesa" %}checked{% endif %}>
+                            <label class="btn btn-outline-secondary w-50"
+                                   for="tipo-rapida">Venta rápida</label>
+
+                            <input type="radio" class="btn-check" name="tipo"
+                                   id="tipo-mesa" value="mesa" {% if tipo_inicial == "mesa" %}checked{% endif %}>
+                            <label class="btn btn-outline-secondary w-50"
+                                   for="tipo-mesa">En mesa</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-2 d-none" id="bloque-mesa">
+                        <label for="mesa" class="form-label">Mesa</label>
+<div class="input-group">
+                                <input type="text" name="mesa" id="mesa" class="form-control text-uppercase"
+                                       list="lista-mesas" maxlength="7" autocomplete="off"
+                                       placeholder="Ej. A5"
+                                       value="{{ mesa_inicial|default:'' }}">
+                                <button type="button" class="btn btn-outline-secondary" id="mesa-auto"
+                                        {% if not mesas %}disabled{% endif %}>Primera libre</button>
+                            </div>
+                            <datalist id="lista-mesas">
+                                {% for m in mesas %}<option value="{{ m.codigo }}">Mesa {{ m.codigo }} · libre</option>{% endfor %}
+                            </datalist>
+                            <p class="small mt-1 mb-0 {% if mesas %}text-muted{% else %}text-danger{% endif %}">
+                                {% if mesas %}Libres: {% for m in mesas %}{{ m.codigo }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}No hay mesas libres en este momento.{% endif %}
+                            </p>
+                        <p class="text-muted small mt-1 mb-0">
+                            El pedido queda por cobrar y la mesa ocupada.
+                            El cobro se hace al terminar, desde Mesas.
+                        </p>
+                    </div>
+                    {% else %}
+                        <input type="hidden" name="tipo" value="rapida">
+                    {% endif %}
+
+                    {% if not solo_mesero %}
+                    <div class="mb-2">
+                        <label for="convenio" class="form-label">Convenio</label>
+                        <select name="convenio" id="convenio" class="form-select">
+                            <option value="" data-descuento="0">
+                                Sin convenio
+                            </option>
+                            {% for c in convenios %}
+                                <option value="{{ c.id }}"
+                                        data-descuento="{{ c.descuento }}">
+                                    {{ c.nombre }} ({{ c.descuento }}%)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    {% endif %}
+
+                    <div id="bloque-pago" {% if solo_mesero %}class="d-none"{% endif %}>
+                    <div class="mb-2">
+                        <label for="medio_pago" class="form-label">
+                            Medio de pago
+                        </label>
+                        <select name="medio_pago" id="medio_pago"
+                                class="form-select">
+                            <option value="efectivo">Efectivo</option>
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="interno">Consumo interno</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2" id="bloque-efectivo">
+                        <label for="monto_recibido" class="form-label">
+                            Efectivo recibido
+                        </label>
+                        <input type="number" name="monto_recibido"
+                               id="monto_recibido" class="form-control"
+                               min="0" step="100" placeholder="Ej.: 20000"
+                               inputmode="numeric">
+                        <div class="d-flex justify-content-between mt-1">
+                            <span class="text-muted">Vuelto</span>
+                            <strong id="vuelto">$0</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-2 d-none" id="bloque-interno">
+                        <label for="cliente_interno" class="form-label">
+                            Trabajador (consumo interno)
+                        </label>
+                        <select name="cliente_interno" id="cliente_interno"
+                                class="form-select">
+                            <option value="">Seleccionar…</option>
+                            {% for c in clientes %}
+                                <option value="{{ c.id }}">
+                                    {{ c.nombre }} · {{ c.rut }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="observacion" class="form-label">
+                            Observación general
+                        </label>
+                        <input type="text" name="observacion" id="observacion"
+                               class="form-control" maxlength="255"
+                               placeholder="Opcional">
+                    </div>
+
+                    <div class="checkout-fijo">
+                        <button type="submit" class="button checkout w-100">
+                            <span>{% if pedido_base %}Agregar a la cuenta{% elif solo_mesero %}Enviar pedido{% else %}Confirmar venta{% endif %}</span>
+                            <span><span class="js-total-pedido">$0</span> →</span>
+                        </button>
+                    </div>
+
+                    {% if not puede_cambiar_precio %}
+                        <p class="text-muted small mt-2 mb-0">
+                            Para modificar un precio se requiere
+                            autorización de un administrador.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ comentarios_por_producto|json_script:"comentarios-producto" }}
+{{ carrito_inicial|default:"[]"|json_script:"carrito-inicial" }}
+<script src="{% static 'js/pos.js' %}?v=4"></script>
+<script>
+    // Venta rápida o en mesa: la mesa solo se elige cuando es "En mesa",
+    // y en ese caso el pago se hace después, desde Mesas.
+    (function () {
+        var rapida = document.getElementById("tipo-rapida");
+        var enMesa = document.getElementById("tipo-mesa");
+        var bloqueMesa = document.getElementById("bloque-mesa");
+        var bloquePago = document.getElementById("bloque-pago");
+        var selectMesa = document.getElementById("mesa");
+        if (!rapida || !enMesa) { return; }
+        function ajustar() {
+            var esMesa = enMesa.checked;
+            bloqueMesa.classList.toggle("d-none", !esMesa);
+            bloquePago.classList.toggle("d-none", esMesa);
+            if (!esMesa) { selectMesa.value = ""; }
+        }
+        rapida.addEventListener("change", ajustar);
+        enMesa.addEventListener("change", ajustar);
+        selectMesa.addEventListener("input", function () {
+            if (selectMesa.value) { enMesa.checked = true; ajustar(); }
+        });
+        ajustar();
+    })();
+    // «Primera libre»: pone la primera mesa disponible de la lista.
+    (function () {
+        var boton = document.getElementById("mesa-auto");
+        var campo = document.getElementById("mesa");
+        var primera = document.querySelector("#lista-mesas option");
+        if (!boton || !campo || !primera) { return; }
+        boton.addEventListener("click", function () {
+            campo.value = primera.value;
+            campo.dispatchEvent(new Event("input"));
+            campo.focus();
+        });
+    })();
+</script>
+<script>
+    // Búsqueda y filtro por categoría (solo visual).
+    (function () {
+        var tarjetas = document.querySelectorAll(".product-card");
+        var buscador = document.getElementById("buscar-producto");
+        var categoria = "todas";
+        function filtrar() {
+            var texto = buscador ? buscador.value.trim().toLowerCase() : "";
+            tarjetas.forEach(function (t) {
+                var okCat = categoria === "todas" || t.dataset.grupo === categoria;
+                var okTxt = !texto || t.dataset.nombre.toLowerCase().indexOf(texto) !== -1;
+                t.style.display = okCat && okTxt ? "" : "none";
+            });
+        }
+        document.querySelectorAll("#filtro-categorias button").forEach(function (b) {
+            b.addEventListener("click", function () {
+                categoria = b.dataset.categoria;
+                document.querySelectorAll("#filtro-categorias button").forEach(function (o) {
+                    o.classList.toggle("is-active", o === b);
+                });
+                filtrar();
+            });
+        });
+        if (buscador) { buscador.addEventListener("input", filtrar); }
+        // Animación al agregar un producto.
+        tarjetas.forEach(function (t) {
+            t.addEventListener("click", function () {
+                t.classList.remove("is-added");
+                void t.offsetWidth;
+                t.classList.add("is-added");
+                setTimeout(function () { t.classList.remove("is-added"); }, 600);
+            });
+        });
+    })();
+</script>
+{% endblock %}

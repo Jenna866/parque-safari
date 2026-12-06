@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block titulo %}Apertura de caja · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7 col-xl-6">
+        <div class="tarjeta p-4">
+            <h1 class="h4 mb-3">Apertura de jornada y caja</h1>
+
+            {% if jornada %}
+                <div class="alert alert-info">
+                    La jornada del {{ jornada.fecha|date:"d-m-Y" }} ya está
+                    abierta. Solo falta abrir tu caja individual.
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    No existe una jornada abierta para hoy. Al abrir tu caja
+                    se creará la jornada del día.
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="monto_inicial" class="form-label fw-bold">
+                        Monto de efectivo inicial (para dar vuelto)
+                    </label>
+                    <input type="number" name="monto_inicial"
+                           id="monto_inicial" class="form-control form-control-lg"
+                           min="0" step="1000" value="50000" required>
+                    <div class="form-text">
+                        Se sugiere entre $20.000 y $50.000 en billetes y
+                        monedas de baja denominación.
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-safari btn-lg">
+                        Abrir caja
+                    </button>
+                    <a href="{% url 'inicio' %}"
+                       class="btn btn-outline-secondary btn-lg">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

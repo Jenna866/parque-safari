@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Parque Safari{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="stylesheet" href="{% static 'css/safari.css' %}?v=9">
+</head>
+<body>
+{% with ruta=request.resolver_match.url_name %}
+<div class="app-shell">
+
+    <!-- ===================== Menú lateral ===================== -->
+    <aside class="sidebar" id="menu-lateral">
+        <div class="animal-stripe"></div>
+        <div class="sidebar__brand">
+            <a href="{% url 'inicio' %}" class="brand text-decoration-none">
+                {% logo_leon %}
+                <div>
+                    <strong>PARQUE</strong>
+                    <span>SAFARI</span>
+                </div>
+            </a>
+            <button type="button" class="icon-button sidebar__close"
+                    data-menu="cerrar" aria-label="Cerrar menú">
+                {% icono "cerrar" %}
+            </button>
+        </div>
+
+        <nav class="nav" aria-label="Navegación principal">
+            <a href="{% url 'inicio' %}" class="{% if ruta == 'inicio' %}active{% endif %}">
+                {% animal "leon" %}<span>Inicio</span>
+            </a>
+            {% if es_admin or es_cajero or es_mesero %}
+            <a href="{% url 'nueva_venta' %}" class="{% if ruta == 'nueva_venta' or ruta == 'cobrar_venta' or ruta == 'comprobante' %}active{% endif %}">
+                {% animal "jirafa" %}<span>Vender</span>
+            </a>
+            <a href="{% url 'mesas' %}" class="{% if ruta == 'mesas' or ruta == 'trasladar_venta' %}active{% endif %}">
+                {% animal "elefante" %}<span>Mesas</span>
+            </a>
+            {% endif %}
+            <a href="{% url 'tickets' %}" class="{% if ruta == 'tickets' %}active{% endif %}">
+                {% animal "cebra" %}<span>Tickets</span>
+            </a>
+            {% if es_admin or es_cajero or es_mesero %}
+            <a href="{% url 'ventas_jornada' %}" class="{% if ruta == 'ventas_jornada' or ruta == 'anular_venta' %}active{% endif %}">
+                {% icono "grafico" 24 %}<span>Ventas del día</span>
+            </a>
+            {% endif %}
+            {% if es_admin %}
+            <a href="{% url 'reportes' %}" class="{% if ruta == 'reportes' %}active{% endif %}">
+                {% animal "mono" %}<span>Reportes</span>
+            </a>
+            <a href="#submenu-mantenedores" class="nav-grupo {% if '/gestion/' in request.path or ruta == 'historial' %}is-open{% endif %}"
+               data-submenu="submenu-mantenedores" aria-expanded="false">
+                {% icono "ajustes" 24 %}<span>Mantenedores</span>
+            </a>
+            <div class="submenu {% if '/gestion/' in request.path or ruta == 'historial' %}is-open{% endif %}" id="submenu-mantenedores">
+                <a href="{% url 'usuarios' %}" class="{% if 'usuario' in ruta or ruta == 'asignar_rol' %}active{% endif %}">Usuarios y roles</a>
+                <a href="{% url 'puntos_venta' %}" class="{% if 'punto_venta' in ruta or ruta == 'puntos_venta' %}active{% endif %}">Puntos de venta</a>
+                <a href="{% url 'menus' %}" class="{% if 'menu' in ruta %}active{% endif %}">Menús</a>
+                <a href="{% url 'categorias' %}" class="{% if 'categoria' in ruta %}active{% endif %}">Categorías</a>
+                <a href="{% url 'administrar_productos' %}" class="{% if 'producto' in ruta %}active{% endif %}">Productos</a>
+                <a href="{% url 'administrar_mesas' %}" class="{% if ruta == 'administrar_mesas' or ruta == 'crear_mesa' or ruta == 'editar_mesa' %}active{% endif %}">Mesas</a>
+                <a href="{% url 'clientes_internos' %}" class="{% if 'cliente' in ruta %}active{% endif %}">Clientes internos</a>
+                <a href="{% url 'convenios' %}" class="{% if 'convenio' in ruta %}active{% endif %}">Convenios</a>
+                <a href="{% url 'comentarios' %}" class="{% if 'comentario' in ruta %}active{% endif %}">Comentarios rápidos</a>
+                <a href="{% url 'impresoras' %}" class="{% if 'impresora' in ruta %}active{% endif %}">Puntos de impresión</a>
+                <a href="{% url 'historial' %}" class="{% if ruta == 'historial' %}active{% endif %}">Historial de acciones</a>
+            </div>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar__bottom">
+            <form method="post" action="{% url 'logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    {% icono "salir" %}<span>Salir</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+    <button type="button" class="scrim d-none" data-menu="cerrar"
+            aria-label="Cerrar menú"></button>
+
+    <!-- ===================== Contenido ===================== -->
+    <main class="main">
+        <header class="topbar">
+            <button type="button" class="icon-button menu-button"
+                    data-menu="abrir" aria-label="Abrir menú">
+                {% icono "menu" %}
+            </button>
+            <div>
+                <p class="eyebrow">
+                    {% if jornada_activa %}
+                        Jornada {{ jornada_activa.fecha|date:"d-m-Y" }}
+                    {% else %}
+                        Sin jornada abierta
+                    {% endif %}
+                    ·
+                    {% if caja_activa %}
+                        Caja {{ caja_activa.monto_inicial|pesos }}
+                    {% else %}
+                        Sin caja
+                    {% endif %}
+                </p>
+                <h1>Parque Safari · Punto de venta</h1>
+            </div>
+            <div class="topbar__actions">
+                <a class="user-pill" href="{% url 'password_change' %}" title="Cambiar mi contraseña">
+                    <span class="user-pill__avatar">
+                        {% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+                    </span>
+                    <span>
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        <small>{{ rol_nombre }}</small>
+                    </span>
+                </a>
+                {% if es_admin or es_cajero %}
+                    {% if caja_activa %}
+                        <a class="button button--secondary open-cash" href="{% url 'cerrar_caja' %}">
+                            {% icono "caja" %} Cerrar caja
+                        </a>
+                    {% else %}
+                        <a class="button open-cash" href="{% url 'abrir_caja' %}">
+                            {% icono "caja" %} Abrir caja
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="page page-transition">
+            {% if jornada_pendiente %}
+            <div class="alert alert-warning mb-4 aviso-jornada" role="status">
+                <div>
+                    <strong>La jornada del {{ jornada_pendiente.fecha|date:"d-m-Y" }} no se cerró.</strong>
+                    {% if es_admin %}
+                        Ciérrala para que hoy se puedan abrir las cajas.
+                        {% for aviso in avisos_jornada %}
+                            <br><small>{{ aviso.usuario.get_full_name|default:aviso.usuario.username }}
+                            avisó el {{ aviso.fecha|date:"d-m" }} a las {{ aviso.fecha|date:"H:i" }}.</small>
+                        {% endfor %}
+                    {% elif mi_aviso_jornada %}
+                        Ya avisaste al administrador a las {{ mi_aviso_jornada.fecha|date:"H:i" }}.
+                        Cuando la cierre, podrás abrir tu caja.
+                    {% else %}
+                        Mientras no se cierre, no se pueden abrir cajas.
+                    {% endif %}
+                </div>
+                {% if es_admin %}
+                    <a href="{% url 'cerrar_jornada' %}" class="button">Cerrar jornada del {{ jornada_pendiente.fecha|date:"d-m" }}</a>
+                {% elif not mi_aviso_jornada %}
+                    <form method="post" action="{% url 'avisar_jornada_pendiente' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="button">Avisar al administrador</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% if messages %}
+            <div class="messages mb-4">
+                {% for message in messages %}
+                    <div class="message {% if message.tags == 'error' %}message--error{% elif message.tags == 'warning' %}message--locked{% else %}message--success{% endif %}"
+                         role="alert">
+                        {% if message.tags == 'error' %}{% icono "cerrar" %}{% else %}{% icono "check" %}{% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block contenido %}{% endblock %}
+        </div>
+
+        <footer class="pie no-imprimir">
+            Parque Safari · Prototipo académico TIHV43 · Proyecto Integrado
+        </footer>
+    </main>
+</div>
+{% endwith %}
+
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script>
+    // Menú lateral en tablet y celular, y submenú de mantenedores.
+    (function () {
+        var menu = document.getElementById("menu-lateral");
+        var velo = document.querySelector(".scrim");
+        document.addEventListener("click", function (e) {
+            var boton = e.target.closest("[data-menu]");
+            if (boton) {
+                var abrir = boton.dataset.menu === "abrir";
+                menu.classList.toggle("is-open", abrir);
+                velo.classList.toggle("d-none", !abrir);
+                return;
+            }
+            var grupo = e.target.closest("[data-submenu]");
+            if (grupo) {
+                e.preventDefault();
+                var sub = document.getElementById(grupo.dataset.submenu);
+                var abierto = sub.classList.toggle("is-open");
+                grupo.classList.toggle("is-open", abierto);
+                grupo.setAttribute("aria-expanded", abierto);
+            }
+        });
+    })();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

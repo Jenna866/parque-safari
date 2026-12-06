@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mesas - Parque Safari</title>
+</head>
+<body>
+    <h1>Mesas</h1>
+
+    <a href="{% url 'inicio' %}">
+        Volver al inicio
+    </a>
+
+    <ul>
+        {% for mesa in mesas %}
+            <li>
+                Mesa {{ mesa.codigo }} -
+                Estado: {{ mesa.get_estado_display }}
+            </li>
+        {% empty %}
+            <li>No hay mesas registradas.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

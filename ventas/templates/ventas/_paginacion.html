@@ -1,0 +1,44 @@
+{% comment %}
+Paginación de los mantenedores. Uso:
+Uso: incluir con pagina=<lista paginada>.
+{% endcomment %}
+{% if pagina.paginator.count > 5 %}
+<nav class="paginacion" aria-label="Paginación">
+    <span class="paginacion__info">
+        Mostrando {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}
+    </span>
+
+    {% if pagina.paginator.num_pages > 1 %}
+    <div class="paginacion__paginas">
+        {% if pagina.has_previous %}
+            <a class="paginacion__boton" href="{% querystring pagina=pagina.previous_page_number %}" aria-label="Página anterior">‹</a>
+        {% else %}
+            <span class="paginacion__boton is-disabled">‹</span>
+        {% endif %}
+        {% for numero in pagina.paginator.page_range %}
+            {% if numero == pagina.number %}
+                <span class="paginacion__boton is-active" aria-current="page">{{ numero }}</span>
+            {% else %}
+                <a class="paginacion__boton" href="{% querystring pagina=numero %}">{{ numero }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if pagina.has_next %}
+            <a class="paginacion__boton" href="{% querystring pagina=pagina.next_page_number %}" aria-label="Página siguiente">›</a>
+        {% else %}
+            <span class="paginacion__boton is-disabled">›</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="paginacion__filas">
+        <span>Filas por página</span>
+        {% for opcion in pagina.opciones %}
+            {% if opcion == pagina.paginator.per_page %}
+                <span class="paginacion__boton is-active">{{ opcion }}</span>
+            {% else %}
+                <a class="paginacion__boton" href="{% querystring por_pagina=opcion pagina=None %}">{{ opcion }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+</nav>
+{% endif %}

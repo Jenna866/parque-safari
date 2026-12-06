@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cuadratura de caja · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+        <div class="tarjeta p-4">
+            <h1 class="h4 mb-3">Cuadratura de caja</h1>
+
+            <div class="ticket">
+                <div class="encabezado">
+                    Parque Safari<br>
+                    Cierre de caja
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Cajero</span>
+                    <span>{{ cierre.caja.usuario.username }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Jornada</span>
+                    <span>{{ cierre.caja.jornada.fecha|date:"d-m-Y" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Cierre</span>
+                    <span>{{ cierre.fecha|date:"d-m-Y H:i" }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Billetes de $20.000</span>
+                    <span>{{ cierre.billetes_20000 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Billetes de $10.000</span>
+                    <span>{{ cierre.billetes_10000 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Billetes de $5.000</span>
+                    <span>{{ cierre.billetes_5000 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Billetes de $1.000</span>
+                    <span>{{ cierre.billetes_1000 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Monedas de $500</span>
+                    <span>{{ cierre.monedas_500 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Monedas de $100</span>
+                    <span>{{ cierre.monedas_100 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Monedas de $50</span>
+                    <span>{{ cierre.monedas_50 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Monedas de $5</span>
+                    <span>{{ cierre.monedas_5 }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Monedas de $1</span>
+                    <span>{{ cierre.monedas_1 }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Monto esperado</span>
+                    <span>{{ cierre.monto_esperado|pesos }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <strong>Monto contado</strong>
+                    <strong>{{ cierre.monto_contado|pesos }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <strong>Diferencia</strong>
+                    <strong>{{ cierre.diferencia|pesos }}</strong>
+                </div>
+                {% if cierre.observacion %}
+                <hr>
+                <div class="small">Observaciones: {{ cierre.observacion }}</div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex gap-2 mt-3 no-imprimir">
+                <button type="button" class="btn btn-safari btn-lg"
+                        onclick="window.print()">
+                    Imprimir cuadratura
+                </button>
+                <a href="{% url 'inicio' %}"
+                   class="btn btn-outline-secondary btn-lg">
+                    Volver al inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

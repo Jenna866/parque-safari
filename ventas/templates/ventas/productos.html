@@ -1,0 +1,12 @@
+<h1>Productos</h1>
+<a href="{% url 'inicio' %}">Volver</a>
+
+<ul>
+    {% for producto in productos %}
+        <li>
+            {{ producto.nombre }} - {{ producto.precio|pesos }}
+        </li>
+    {% empty %}
+        <li>No hay productos activos.</li>
+    {% endfor %}
+</ul>

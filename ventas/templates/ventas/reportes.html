@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Reportes · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+        <span class="section-tag">Administración</span>
+        <h2>Reportes y estadísticas</h2>
+        <p>
+            {% if un_dia %}
+                Datos del {{ desde|date:"l j \d\e F \d\e Y" }}.
+            {% else %}
+                Datos del {{ desde|date:"d-m-Y" }} al {{ hasta|date:"d-m-Y" }}.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<form method="get" class="panel report-filter mb-3" aria-label="Filtrar reportes">
+    <label>
+        <span>Desde</span>
+        <input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}">
+    </label>
+    <label>
+        <span>Hasta</span>
+        <input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}">
+    </label>
+    <label>
+        <span>Comparar con el año anterior</span>
+        <select name="comparar">
+            <option value="fecha" {% if modo == "fecha" %}selected{% endif %}>Misma fecha</option>
+            <option value="semana" {% if modo == "semana" %}selected{% endif %}>Mismo día de la semana</option>
+        </select>
+    </label>
+    <div class="report-filter__actions">
+        <button type="submit" class="button">Ver reporte</button>
+        <a href="{% url 'reportes' %}" class="button button--secondary">Hoy</a>
+    </div>
+</form>
+
+<section class="stats-grid">
+    <article class="stat-card stat-card--green">
+        <div class="stat-card__icon">{% icono "venta" 26 %}</div>
+        <div>
+            <p>Ventas</p>
+            <strong>{{ resumen.cantidad }}</strong>
+            <span>Ticket promedio {{ resumen.promedio|pesos }}</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--gold">
+        <div class="stat-card__icon">{% icono "caja" 26 %}</div>
+        <div>
+            <p>Recaudación</p>
+            <strong>{{ resumen.total|pesos }}</strong>
+            <span>Ventas pagadas del período</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--sand">
+        <div class="stat-card__icon">{% icono "reloj" 26 %}</div>
+        <div>
+            <p>Preparación promedio</p>
+            <strong>{% if tiempos.preparacion is not None %}{{ tiempos.preparacion }} min{% else %}—{% endif %}</strong>
+            <span>Desde el pedido hasta que está listo</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--orange">
+        <div class="stat-card__icon">{% icono "tickets" 26 %}</div>
+        <div>
+            <p>Espera total promedio</p>
+            <strong>{% if tiempos.espera is not None %}{{ tiempos.espera }} min{% else %}—{% endif %}</strong>
+            <span>Desde el pedido hasta la entrega</span>
+        </div>
+    </article>
+</section>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">
+                Ventas por día: año actual vs año anterior
+                ({% if modo == "semana" %}mismo día de la semana{% else %}misma fecha{% endif %})
+            </div>
+            <canvas id="grafico-ventas" height="130"></canvas>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Comparación con el año anterior</div>
+            <p class="mb-1">
+                <strong>
+                    {% if un_dia %}{{ desde|date:"D d-m-Y" }}{% else %}{{ desde|date:"d-m-Y" }} al {{ hasta|date:"d-m-Y" }}{% endif %}:
+                </strong>
+                {{ comparacion.total_actual|pesos }} ({{ comparacion.cantidad_actual }} ventas)
+            </p>
+            <p class="mb-2">
+                <strong>
+                    {% if un_dia %}{{ comparacion.desde_anterior|date:"D d-m-Y" }}{% else %}{{ comparacion.desde_anterior|date:"d-m-Y" }} al {{ comparacion.hasta_anterior|date:"d-m-Y" }}{% endif %}:
+                </strong>
+                {{ comparacion.total_anterior|pesos }} ({{ comparacion.cantidad_anterior }} ventas)
+            </p>
+            {% if comparacion.variacion is None %}
+                <div class="alert alert-secondary mb-0">
+                    No hay ventas registradas en el mismo período del año anterior para comparar.
+                </div>
+            {% elif comparacion.variacion >= 0 %}
+                <div class="alert alert-success mb-0">
+                    Variación: +{{ comparacion.variacion }}% respecto del año anterior.
+                </div>
+            {% else %}
+                <div class="alert alert-danger mb-0">
+                    Variación: {{ comparacion.variacion }}% respecto del año anterior.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Ventas por medio de pago</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Medio</th><th class="text-end">Ventas</th><th class="text-end">Monto</th></tr>
+                </thead>
+                <tbody>
+                    {% for fila in por_medio %}
+                    <tr>
+                        <td>{{ fila.nombre }}</td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-muted">Sin ventas en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Ventas por punto de venta</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Punto de venta</th><th class="text-end">Ventas</th><th class="text-end">Monto</th></tr>
+                </thead>
+                <tbody>
+                    {% for fila in por_punto %}
+                    <tr>
+                        <td>{{ fila.punto_venta__nombre|default:"Sin punto" }}</td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-muted">Sin ventas en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="tarjeta p-3">
+            <div class="tarjeta-titulo">Productos más vendidos</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Producto</th><th class="text-end">Unidades</th><th class="text-end">Monto</th></tr>
+                </thead>
+                <tbody>
+                    {% for fila in mas_vendidos %}
+                    <tr>
+                        <td>{{ fila.producto__nombre }}</td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-muted">Sin productos vendidos en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tiempos de atención (REQ-23) -->
+    <div class="col-12 col-xl-7">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Tiempos de atención por punto de venta</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Punto de venta</th>
+                        <th class="text-end">Pedidos</th>
+                        <th class="text-end">Preparación</th>
+                        <th class="text-end">Listo → entrega</th>
+                        <th class="text-end">Espera total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in tiempos.por_punto %}
+                    <tr>
+                        <td>{{ fila.punto }}</td>
+                        <td class="text-end">{{ fila.pedidos }}</td>
+                        <td class="text-end">{% if fila.preparacion is not None %}{{ fila.preparacion }} min{% else %}—{% endif %}</td>
+                        <td class="text-end">{% if fila.entrega is not None %}{{ fila.entrega }} min{% else %}—{% endif %}</td>
+                        <td class="text-end">{% if fila.total is not None %}{{ fila.total }} min{% else %}—{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-muted">Sin pedidos entregados en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Uso de mesas</div>
+            <p class="mb-2">
+                {{ tiempos.usos_mesa }} usos de mesa ·
+                promedio {% if tiempos.mesa_promedio is not None %}{{ tiempos.mesa_promedio }} min{% else %}—{% endif %} por uso
+            </p>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Mesa</th><th class="text-end">Usos</th><th class="text-end">Promedio</th><th class="text-end">Tiempo total</th></tr>
+                </thead>
+                <tbody>
+                    {% for fila in tiempos.por_mesa %}
+                    <tr>
+                        <td>{{ fila.mesa }}</td>
+                        <td class="text-end">{{ fila.usos }}</td>
+                        <td class="text-end">{{ fila.promedio }} min</td>
+                        <td class="text-end">{{ fila.total }} min</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted">Sin mesas liberadas en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Reporte de control (REQ-24) -->
+<div class="page-head mt-4">
+    <div>
+        <span class="section-tag">Control</span>
+        <h2>Reporte de control</h2>
+        <p>Cierres de caja, anulaciones, consumo interno y precios especiales del período.</p>
+    </div>
+</div>
+
+<section class="stats-grid">
+    <article class="stat-card {% if control.cierres_con_diferencia %}stat-card--orange{% else %}stat-card--green{% endif %}">
+        <div class="stat-card__icon">{% icono "caja" 26 %}</div>
+        <div>
+            <p>Cierres con diferencia</p>
+            <strong>{{ control.cierres_con_diferencia }} de {{ control.cierres|length }}</strong>
+            <span>Suma de diferencias {{ control.suma_diferencias|pesos }}</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--sand">
+        <div class="stat-card__icon">{% icono "venta" 26 %}</div>
+        <div>
+            <p>Ventas anuladas</p>
+            <strong>{{ control.anuladas|length }}</strong>
+            <span>Monto anulado {{ control.total_anulado|pesos }}</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--gold">
+        <div class="stat-card__icon">{% icono "tickets" 26 %}</div>
+        <div>
+            <p>Precios modificados</p>
+            <strong>{{ control.precios_modificados }}</strong>
+            <span>Productos vendidos con precio distinto al de lista</span>
+        </div>
+    </article>
+</section>
+
+<div class="row g-3">
+    <div class="col-12">
+        <div class="tarjeta p-3">
+            <div class="tarjeta-titulo">Cierres de caja</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha</th><th>Cajero</th>
+                        <th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th>
+                        <th>Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in control.cierres %}
+                    <tr {% if c.diferencia %}class="fila-alerta"{% endif %}>
+                        <td>{{ c.fecha|date:"d-m-Y H:i" }}</td>
+                        <td>{{ c.caja.usuario.get_full_name|default:c.caja.usuario.username }}</td>
+                        <td class="text-end">{{ c.monto_esperado|pesos }}</td>
+                        <td class="text-end">{{ c.monto_contado|pesos }}</td>
+                        <td class="text-end"><strong>{{ c.diferencia|pesos }}</strong></td>
+                        <td>{{ c.observacion|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-muted">Sin cierres de caja en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Ventas anuladas</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Venta</th><th>Usuario</th><th class="text-end">Monto</th><th>Motivo</th></tr>
+                </thead>
+                <tbody>
+                    {% for v in control.anuladas %}
+                    <tr>
+                        <td>{{ v.codigo }}<br><small class="text-muted">{{ v.fecha|date:"d-m H:i" }}</small></td>
+                        <td>{{ v.usuario.username }}</td>
+                        <td class="text-end">{{ v.total|pesos }}</td>
+                        <td>{{ v.motivo_anulacion|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted">Sin ventas anuladas en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Consumo interno por trabajador</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Trabajador</th><th class="text-end">Consumos</th><th class="text-end">Monto</th></tr>
+                </thead>
+                <tbody>
+                    {% for fila in control.consumo_interno %}
+                    <tr>
+                        <td>{{ fila.cliente_interno__nombre|default:"Sin registrar" }}<br><small class="text-muted">{{ fila.cliente_interno__rut|default:"" }}</small></td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-muted">Sin consumo interno en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="tarjeta p-3">
+            <div class="tarjeta-titulo">Ventas con precio de convenio</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Convenio</th><th>Empresa</th><th class="text-end">Ventas</th><th class="text-end">Descuento total</th><th class="text-end">Monto cobrado</th></tr>
+                </thead>
+                <tbody>
+                    {% for fila in control.convenios %}
+                    <tr>
+                        <td>{{ fila.convenio__nombre }}</td>
+                        <td>{{ fila.convenio__empresa }}</td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.descuento|pesos }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-muted">Sin ventas con convenio en el período.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+
+{{ serie|json_script:"serie-data" }}
+
+<script>
+(function () {
+    const serie = JSON.parse(document.getElementById("serie-data").textContent);
+    const contexto = document.getElementById("grafico-ventas");
+    if (!contexto || !window.Chart) {
+        return;
+    }
+    new Chart(contexto, {
+        type: "bar",
+        data: {
+            labels: serie.map(function (p) { return p.dia; }),
+            datasets: [
+                {
+                    label: "Año actual",
+                    data: serie.map(function (p) { return Number(p.actual || 0); }),
+                    backgroundColor: "#154f3b", borderRadius: 6,
+                },
+                {
+                    label: "Año anterior",
+                    data: serie.map(function (p) { return Number(p.anterior || 0); }),
+                    backgroundColor: "#c88b2d", borderRadius: 6,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (valor) {
+                            return "$" + valor.toLocaleString("es-CL");
+                        },
+                    },
+                },
+            },
+        },
+    });
+})();
+</script>
+{% endblock %}

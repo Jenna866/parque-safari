@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    Puntos de impresión · Parque Safari
+{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">
+            Puntos de impresión
+        </h1>
+
+        <p class="text-muted mb-0">
+            Cocina, barra y comprobante de cliente
+            (impresión digital en esta versión).
+        </p>
+    </div>
+
+    <a
+        href="{% url 'crear_impresora' %}"
+        class="btn btn-safari"
+    >
+        Nuevo punto de impresión
+    </a>
+</div>
+
+
+<div class="tarjeta p-3">
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Tipo de documento</th>
+                    <th>Punto de venta</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for impresora in impresoras %}
+
+                <tr>
+                    <td>
+                        {{ impresora.nombre }}
+                    </td>
+
+                    <td>
+                        {{ impresora.get_tipo_display }}
+                    </td>
+
+                    <td>
+                        {{ impresora.punto_venta|default:"Todos" }}
+                    </td>
+
+                    <td>
+                        {% if impresora.activo %}
+                            <span class="badge bg-success">
+                                Activo
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                Inactivo
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+
+                            <a
+                                class="btn btn-sm btn-outline-primary"
+                                href="{% url 'editar_impresora' impresora.id %}"
+                            >
+                                Editar
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{% url 'desactivar_impresora' impresora.id %}"
+                                class="d-inline"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    class="btn btn-sm btn-outline-warning"
+                                    type="submit"
+                                >
+                                    {% if impresora.activo %}
+                                        Desactivar
+                                    {% else %}
+                                        Activar
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td
+                        colspan="5"
+                        class="text-muted text-center"
+                    >
+                        No hay puntos de impresión registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+    {% include "ventas/_paginacion.html" with pagina=impresoras %}
+</div>
+
+{% endblock %}

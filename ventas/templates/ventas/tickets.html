@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Tickets pendientes · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+        <span class="section-tag">Cocina y barra</span>
+        <h2>Tickets pendientes</h2>
+        <p>Cocina y barra marcan el pedido como <strong>listo</strong>; luego el mesero (pedidos en mesa) o el cajero (venta rápida) lo marca como <strong>entregado</strong>. La pantalla se actualiza sola cada 10 segundos.</p>
+    </div>
+    <div class="page-head__actions">
+        <div class="segmented" role="tablist" aria-label="Filtrar tickets">
+            <button type="button" class="is-active" data-filtro="todos">Todos</button>
+            <button type="button" data-filtro="cocina">Cocina</button>
+            <button type="button" data-filtro="barra">Barra</button>
+            <button type="button" data-filtro="listo">Listos</button>
+        </div>
+    </div>
+</div>
+
+<div class="ticket-summary">
+    <span><b>{{ en_preparacion }}</b> en preparación</span>
+    <span><b>{{ listos }}</b> listos para entregar</span>
+</div>
+
+<div class="tickets-grid">
+    {% for ticket in pendientes %}
+        <article class="ticket-card {% if ticket.listo %}is-ready{% elif ticket.minutos_espera >= 20 %}is-late{% endif %}"
+                 data-tipo="{{ ticket.tipo }}" data-estado="{{ ticket.estado }}">
+            <div class="ticket-card__head">
+                <div>
+                    <span>{{ ticket.venta.codigo }} · {{ ticket.get_tipo_display }}</span>
+                    <h3>
+                        {% if ticket.venta.mesa %}Mesa {{ ticket.venta.mesa.codigo }}{% else %}Venta rápida{% endif %}
+                    </h3>
+                </div>
+                <div class="text-end">
+                    {% if ticket.listo %}
+                        <span class="ticket-state ticket-state--listo">Listo</span>
+                    {% else %}
+                        <span class="ticket-state">En preparación</span>
+                    {% endif %}
+                    <span class="wait">{% icono "reloj" 17 %} {{ ticket.minutos_espera }} min</span>
+                </div>
+            </div>
+            <div class="ticket-card__items">
+                {% for d in ticket.productos %}
+                    <p>{{ d.cantidad }} × {{ d.producto.nombre }}</p>
+                {% endfor %}
+            </div>
+            {% for d in ticket.productos %}
+                {% if d.comentario and ticket.tipo == "cocina" %}
+                    <div class="ticket-comment">
+                        <strong>Comentario</strong>
+                        <span>{{ d.producto.nombre }}: {{ d.comentario }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="ticket-card__foot">
+                <span>
+                    Ingresó {{ ticket.generado_en|date:"H:i" }}{% if ticket.listo %} · Listo {{ ticket.fecha_listo|date:"H:i" }}{% endif %}<br>
+                    {{ ticket.venta.punto_venta|default:"" }}
+                </span>
+                {% if ticket.boton_listo %}
+                    <form method="post" action="{% url 'marcar_listo' ticket.id %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="button">{% icono "check" %} Listo</button>
+                    </form>
+                {% elif ticket.boton_entregar %}
+                    <form method="post" action="{% url 'entregar_ticket' ticket.id %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="button">{% icono "check" %} Entregado</button>
+                    </form>
+                {% elif ticket.listo %}
+                    <span class="ticket-wait-note">Esperando entrega{% if ticket.venta.mesa %} del mesero{% else %} en barra{% endif %}</span>
+                {% else %}
+                    <span class="ticket-wait-note">Esperando a cocina</span>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <div class="panel empty-state">
+            {% animal "cebra" %}
+            <h3>Sin tickets pendientes</h3>
+            <p>Cuando se registre un pedido de cocina o barra, aparecerá aquí.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if atendidos %}
+<div class="panel mt-4">
+    <div class="panel__head">
+        <div>
+            <span>Historial reciente</span>
+            <h3>Últimos tickets entregados</h3>
+        </div>
+    </div>
+    <div class="data-table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Venta</th>
+                    <th>Tipo</th>
+                    <th>Generado</th>
+                    <th>Listo</th>
+                    <th>Entregado</th>
+                    <th>Preparación</th>
+                    <th>Espera total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in atendidos %}
+                <tr>
+                    <td><strong>{{ ticket.venta.codigo }}</strong></td>
+                    <td>{{ ticket.get_tipo_display }}</td>
+                    <td>{{ ticket.generado_en|date:"H:i" }}</td>
+                    <td>{{ ticket.fecha_listo|date:"H:i"|default:"—" }}</td>
+                    <td>{{ ticket.fecha_atencion|date:"H:i" }}</td>
+                    <td>{% if ticket.minutos_preparacion is not None %}{{ ticket.minutos_preparacion }} min{% else %}—{% endif %}</td>
+                    <td>{{ ticket.minutos_espera }} min</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/autorefresco.js' %}" data-segundos="10"></script>
+<script>
+    // Filtro visual de tickets por área. Se recuerda al recargar la página.
+    function aplicarFiltro(boton) {
+            var filtro = boton.dataset.filtro;
+            document.querySelectorAll("[data-filtro]").forEach(function (b) {
+                b.classList.toggle("is-active", b === boton);
+            });
+            document.querySelectorAll(".ticket-card").forEach(function (t) {
+                var ver = filtro === "todos" || t.dataset.tipo === filtro ||
+                    (filtro === "listo" && t.dataset.estado === "listo");
+                t.style.display = ver ? "" : "none";
+            });
+            try { sessionStorage.setItem("filtroTickets", filtro); } catch (e) {}
+    }
+    document.querySelectorAll("[data-filtro]").forEach(function (boton) {
+        boton.addEventListener("click", function () { aplicarFiltro(boton); });
+    });
+    try {
+        var guardado = sessionStorage.getItem("filtroTickets");
+        var boton = guardado && document.querySelector('[data-filtro="' + guardado + '"]');
+        if (boton) { aplicarFiltro(boton); }
+    } catch (e) {}
+</script>
+{% endblock %}
