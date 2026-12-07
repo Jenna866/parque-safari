@@ -1947,3 +1947,56 @@ class PruebasFiltrosDelMenu(BaseEvaluacion3):
         html = respuesta.content.decode()
         filtros = html.split('id="filtro-categorias"')[1].split("</div>")[0]
         self.assertEqual(filtros.count("Zeta prueba"), 1)
+
+
+class PruebasPaginasResumidas(BaseEvaluacion3):
+    """Con muchas páginas, la barra muestra solo las cercanas y puntos suspensivos."""
+
+    def test_muchas_paginas_se_resumen(self):
+        for i in range(60):
+            Mesa.objects.create(codigo=f"Q{i:02d}"[:7])
+        respuesta = self.como(self.admin).get(
+            reverse("administrar_mesas") + "?por_pagina=5&pagina=6"
+        )
+        self.assertContains(respuesta, "…")
+        self.assertNotContains(respuesta, "&amp;pagina=10\"")
+
+
+class PruebasFiltroVentasDelDia(BaseEvaluacion3):
+    """Ventas del día: filtros por estado y folio (aporte de Wayans Crespo)."""
+
+    def test_filtra_por_estado_y_folio(self):
+        pagada = self.vender()
+        abierta = self.vender(tipo="mesa", mesa=Mesa.objects.create(codigo="H7"))
+        self.assertEqual(abierta.estado, "abierta")
+        cliente = self.como(self.cajero)
+        url = reverse("ventas_jornada")
+
+        respuesta = cliente.get(url + "?estado=abierta")
+        self.assertContains(respuesta, "<strong>%s</strong>" % abierta.codigo)
+        self.assertNotContains(respuesta, "<strong>%s</strong>" % pagada.codigo)
+
+        respuesta = cliente.get(url + "?q=" + pagada.codigo)
+        self.assertContains(respuesta, "<strong>%s</strong>" % pagada.codigo)
+        self.assertNotContains(respuesta, "<strong>%s</strong>" % abierta.codigo)
+
+        respuesta = cliente.get(url + "?q=NO-EXISTE")
+        self.assertContains(respuesta, "No hay ventas que coincidan con el filtro.")
+
+    def test_estado_invalido_no_filtra(self):
+        venta = self.vender()
+        respuesta = self.como(self.cajero).get(reverse("ventas_jornada") + "?estado=xyz")
+        self.assertContains(respuesta, "<strong>%s</strong>" % venta.codigo)
+
+
+class PruebasCarritoSeguro(TestCase):
+    """El carrito descarta los decimales del descuento como el servidor y
+    escapa el nombre del producto (aportes de Wayans Crespo)."""
+
+    def test_pos_js_igual_al_servidor_y_escapa_html(self):
+        from pathlib import Path
+        from django.conf import settings
+        codigo = (Path(settings.BASE_DIR) / "static" / "js" / "pos.js").read_text(encoding="utf-8")
+        self.assertIn("Math.floor((subtotal * porcentaje) / 100)", codigo)
+        self.assertNotIn("Math.round((subtotal * porcentaje) / 100)", codigo)
+        self.assertIn("escaparHTML(linea.nombre)", codigo)

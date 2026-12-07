@@ -1202,6 +1202,13 @@ def _paginar(request, lista):
     request.session["por_pagina"] = por_pagina
     pagina = Paginator(lista, por_pagina).get_page(request.GET.get("pagina"))
     pagina.opciones = OPCIONES_POR_PAGINA
+    # Con muchas páginas se muestran solo las cercanas: 1 … 4 5 6 … 40
+    pagina.rango = list(
+        pagina.paginator.get_elided_page_range(
+            pagina.number, on_each_side=2, on_ends=1
+        )
+    )
+    pagina.puntos = pagina.paginator.ELLIPSIS
     return pagina
 
 
@@ -1252,6 +1259,9 @@ def comprobante(request, venta_id):
 @requiere_cualquier_grupo("Administrador", "Cajero", "Mesero")
 def ventas_jornada(request):
     jornada = Jornada.activa()
+    # Filtros por estado y por folio (aporte de Wayans Crespo).
+    estado_filtro = request.GET.get("estado", "").strip()
+    folio_filtro = request.GET.get("q", "").strip()
 
     ventas = Venta.objects.none()
     if jornada:
@@ -1261,11 +1271,20 @@ def ventas_jornada(request):
             .prefetch_related("detalles__producto")
             .order_by("-fecha")
         )
+        if estado_filtro in ("pagada", "abierta", "anulada"):
+            ventas = ventas.filter(estado=estado_filtro)
+        if folio_filtro:
+            ventas = ventas.filter(codigo__icontains=folio_filtro)
 
     return render(
         request,
         "ventas/ventas_jornada.html",
-        {"ventas": ventas, "jornada": jornada},
+        {
+            "ventas": ventas,
+            "jornada": jornada,
+            "estado_filtro": estado_filtro,
+            "folio_filtro": folio_filtro,
+        },
     )
 
 

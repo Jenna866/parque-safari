@@ -288,7 +288,7 @@
 {% block scripts %}
 {{ comentarios_por_producto|json_script:"comentarios-producto" }}
 {{ carrito_inicial|default:"[]"|json_script:"carrito-inicial" }}
-<script src="{% static 'js/pos.js' %}?v=4"></script>
+<script src="{% static 'js/pos.js' %}?v=5"></script>
 <script>
     // Venta rápida o en mesa: la mesa solo se elige cuando es "En mesa",
     // y en ese caso el pago se hace después, desde Mesas.

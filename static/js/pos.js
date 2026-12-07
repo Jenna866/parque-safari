@@ -36,6 +36,16 @@
     const selectMesa = document.getElementById("mesa");
     const formulario = document.getElementById("form-venta");
 
+    // Evita que el nombre de un producto se interprete como HTML (XSS).
+    function escaparHTML(texto) {
+        return String(texto)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
     function formatoCLP(valor) {
         return "$" + Number(valor).toLocaleString("es-CL");
     }
@@ -46,7 +56,8 @@
         }
         const opcion = selectConvenio.selectedOptions[0];
         const porcentaje = Number(opcion.dataset.descuento || 0);
-        return Math.round((subtotal * porcentaje) / 100);
+        // Igual que el servidor: los decimales del descuento se descartan.
+        return Math.floor((subtotal * porcentaje) / 100);
     }
 
     function subtotalCarrito() {
@@ -131,7 +142,7 @@
             fila.innerHTML =
                 '<div class="d-flex justify-content-between align-items-start">' +
                 '<div class="flex-grow-1 pe-2">' +
-                '<div class="fw-bold">' + linea.nombre + "</div>" +
+                '<div class="fw-bold">' + escaparHTML(linea.nombre) + "</div>" +
                 '<div class="small text-muted">' +
                 formatoCLP(linea.precio * linea.cantidad) + "</div>" +
                 precioEditable +

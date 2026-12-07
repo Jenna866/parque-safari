@@ -15,8 +15,10 @@ Uso: incluir con pagina=<lista paginada>.
         {% else %}
             <span class="paginacion__boton is-disabled">‹</span>
         {% endif %}
-        {% for numero in pagina.paginator.page_range %}
-            {% if numero == pagina.number %}
+        {% for numero in pagina.rango %}
+            {% if numero == pagina.puntos %}
+                <span class="paginacion__boton is-disabled">…</span>
+            {% elif numero == pagina.number %}
                 <span class="paginacion__boton is-active" aria-current="page">{{ numero }}</span>
             {% else %}
                 <a class="paginacion__boton" href="{% querystring pagina=numero %}">{{ numero }}</a>

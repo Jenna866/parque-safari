@@ -413,7 +413,7 @@ python manage.py test ventas
 Resultado esperado:
 
 ```text
-Ran 112 tests
+Ran 116 tests
 OK
 ```
 
@@ -696,6 +696,6 @@ Resultados esperados:
 ```text
 System check identified no issues.
 No changes detected.
-Ran 112 tests
+Ran 116 tests
 OK
 ```

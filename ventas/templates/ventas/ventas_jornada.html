@@ -19,6 +19,31 @@
     </a>
 </div>
 
+<form method="get" class="tarjeta p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="filtro-q" class="form-label small mb-1">Buscar por folio</label>
+            <input type="search" id="filtro-q" name="q" value="{{ folio_filtro }}"
+                   class="form-control" placeholder="Ej.: V-000001">
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="filtro-estado" class="form-label small mb-1">Estado</label>
+            <select id="filtro-estado" name="estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="pagada" {% if estado_filtro == "pagada" %}selected{% endif %}>Pagada</option>
+                <option value="abierta" {% if estado_filtro == "abierta" %}selected{% endif %}>Por cobrar</option>
+                <option value="anulada" {% if estado_filtro == "anulada" %}selected{% endif %}>Anulada</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-safari">Filtrar</button>
+            {% if estado_filtro or folio_filtro %}
+                <a href="{% url 'ventas_jornada' %}" class="btn btn-outline-secondary">Limpiar</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
 <div class="tarjeta p-3">
     <div class="table-responsive">
         <table class="table align-middle">
@@ -81,7 +106,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="10" class="text-muted">
-                        No hay ventas registradas en esta jornada.
+                        {% if estado_filtro or folio_filtro %}No hay ventas que coincidan con el filtro.{% else %}No hay ventas registradas en esta jornada.{% endif %}
                     </td>
                 </tr>
                 {% endfor %}
