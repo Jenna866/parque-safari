@@ -4,6 +4,7 @@
 
 {% block scripts %}
 <script>
+<<<<<<< HEAD
     // Descuento por convenio, vuelto en vivo y campos según medio de pago.
     (function () {
         var medio = document.getElementById("medio_pago");
@@ -37,10 +38,22 @@
 
         function calcular() {
             var total = totalActual();
+=======
+    // Vuelto en vivo y campo de efectivo solo cuando se paga en efectivo.
+    (function () {
+        var medio = document.getElementById("medio_pago");
+        var bloque = document.getElementById("bloque-efectivo");
+        var recibido = document.getElementById("monto_recibido");
+        var vuelto = document.getElementById("vuelto");
+        var total = Number(recibido.dataset.total);
+        function pesos(n) { return "$" + n.toLocaleString("es-CL"); }
+        function calcular() {
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             var monto = Number(recibido.value || 0);
             vuelto.textContent = pesos(Math.max(monto - total, 0));
             vuelto.classList.toggle("text-danger", recibido.value !== "" && monto < total);
         }
+<<<<<<< HEAD
 
         function ajustar() {
             bloqueEfectivo.classList.toggle("d-none", medio.value !== "efectivo");
@@ -54,6 +67,13 @@
         if (convenio) {
             convenio.addEventListener("change", calcular);
         }
+=======
+        function ajustar() {
+            bloque.classList.toggle("d-none", medio.value !== "efectivo");
+        }
+        recibido.addEventListener("input", calcular);
+        medio.addEventListener("change", ajustar);
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         calcular();
         ajustar();
     })();
@@ -97,6 +117,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
+<<<<<<< HEAD
                         <th colspan="3" class="text-end">Subtotal</th>
                         <th class="text-end">{{ venta.subtotal|pesos }}</th>
                     </tr>
@@ -107,14 +128,40 @@
                     <tr>
                         <th colspan="3" class="text-end">Total a pagar</th>
                         <th class="text-end fs-5" id="cobro-total">{{ venta.total|pesos }}</th>
+=======
+                        <th colspan="3" class="text-end">Total a pagar</th>
+                        <th class="text-end fs-5">{{ venta.total|pesos }}</th>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     </tr>
                 </tfoot>
             </table>
 
+<<<<<<< HEAD
+=======
+            {% if sin_entregar %}
+            <div class="alert alert-warning" id="aviso-sin-entregar">
+                <strong>Ojo: este pedido aún no se entrega completo.</strong>
+                Falta entregar:
+                {% for d in sin_entregar %}{{ d.producto.nombre }} ×{{ d.cantidad }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+                {% if tickets_pendientes %}
+                <div class="small mt-1">
+                    {% for t in tickets_pendientes %}{{ t.get_tipo_display }}: {% if t.listo %}listo, falta llevarlo a la mesa{% else %}en preparación{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
+                </div>
+                {% endif %}
+                <div class="small mt-1">
+                    Puedes cobrar igual; el pedido se seguirá preparando y
+                    entregando{% if venta.mesa %}, y la mesa queda ocupada hasta
+                    que los clientes se vayan{% endif %}.
+                </div>
+            </div>
+            {% endif %}
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             <form method="post" novalidate>
                 {% csrf_token %}
 
                 <div class="row g-3">
+<<<<<<< HEAD
                     {% if not venta.convenio %}
                     <div class="col-12">
                         <label for="convenio" class="form-label">
@@ -131,6 +178,8 @@
                     </div>
                     {% endif %}
 
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     <div class="col-12 col-md-6">
                         <label for="medio_pago" class="form-label">
                             Medio de pago
@@ -150,17 +199,25 @@
                         <input type="number" name="monto_recibido"
                                id="monto_recibido" class="form-control"
                                min="0" step="100" placeholder="¿Con cuánto paga el cliente?"
+<<<<<<< HEAD
                                inputmode="numeric"
                                data-subtotal="{{ venta.subtotal }}"
                                data-descuento="{{ venta.descuento }}"
                                data-total="{{ venta.total }}">
+=======
+                               inputmode="numeric" data-total="{{ venta.total }}">
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                         <div class="d-flex justify-content-between mt-1">
                             <span class="text-muted">Vuelto</span>
                             <strong id="vuelto">$0</strong>
                         </div>
                     </div>
 
+<<<<<<< HEAD
                     <div class="col-12 d-none" id="bloque-interno">
+=======
+                    <div class="col-12">
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                         <label for="cliente_interno" class="form-label">
                             Trabajador (solo consumo interno)
                         </label>
@@ -183,12 +240,20 @@
                     </label>
                     <div class="d-flex gap-2">
                         <input type="radio" class="btn-check" name="liberar_mesa"
+<<<<<<< HEAD
                                id="liberar-si" value="si" checked>
+=======
+                               id="liberar-si" value="si" {% if not sin_entregar %}checked{% endif %}>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                         <label class="btn btn-outline-secondary w-50" for="liberar-si">
                             Sí, los clientes se van
                         </label>
                         <input type="radio" class="btn-check" name="liberar_mesa"
+<<<<<<< HEAD
                                id="liberar-no" value="no">
+=======
+                               id="liberar-no" value="no" {% if sin_entregar %}checked{% endif %}>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                         <label class="btn btn-outline-secondary w-50" for="liberar-no">
                             No, siguen en la mesa
                         </label>
@@ -209,4 +274,8 @@
         </div>
     </div>
 </div>
+<<<<<<< HEAD
 {% endblock %}
+=======
+{% endblock %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

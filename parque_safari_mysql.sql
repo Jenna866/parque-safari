@@ -266,7 +266,12 @@ CREATE TABLE `ventas_detalleventa` (
     `precio_original` integer UNSIGNED NOT NULL CHECK (`precio_original` >= 0),
     `comentario` varchar(255) NOT NULL,
     `entregado` bool NOT NULL,
+<<<<<<< HEAD
     `fecha_entrega` datetime(6) NULL
+=======
+    `fecha_entrega` datetime(6) NULL,
+    `ticket_id` bigint NULL
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Pago de una venta: medio de pago, monto recibido y vuelto.
@@ -280,16 +285,37 @@ CREATE TABLE `ventas_pago` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tickets generados por cada venta para cocina, barra o cliente (REQ-17).
+<<<<<<< HEAD
+=======
+-- Dos pasos: cocina o barra lo marca listo (fecha_listo) y luego el mesero
+-- o el cajero lo marca entregado (fecha_atencion) (REQ-18, REQ-21, REQ-23).
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 CREATE TABLE `ventas_ticket` (
     `id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY,
     `venta_id` bigint NOT NULL,
     `tipo` varchar(20) NOT NULL,
     `punto_impresion_id` bigint NULL,
     `generado_en` datetime(6) NOT NULL,
+<<<<<<< HEAD
+=======
+    `listo` bool NOT NULL,
+    `fecha_listo` datetime(6) NULL,
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     `atendido` bool NOT NULL,
     `fecha_atencion` datetime(6) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+<<<<<<< HEAD
+=======
+-- Cada uso de una mesa, desde que se ocupa hasta que se libera (REQ-19).
+CREATE TABLE `ventas_ocupacionmesa` (
+    `id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY,
+    `mesa_id` bigint NOT NULL,
+    `inicio` datetime(6) NOT NULL,
+    `fin` datetime(6) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 -- Datos adicionales del usuario: RUT único y control de intentos fallidos de inicio de sesión (bloqueo de 15 minutos tras 5 intentos).
 CREATE TABLE `ventas_perfilusuario` (
     `id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY,
@@ -318,6 +344,13 @@ ALTER TABLE `auth_group_permissions` ADD CONSTRAINT `auth_group_permissions_grou
 ALTER TABLE `auth_user_groups` ADD CONSTRAINT `auth_user_groups_user_id_group_id_94350c0c_uniq` UNIQUE (`user_id`, `group_id`);
 ALTER TABLE `auth_user_user_permissions` ADD CONSTRAINT `auth_user_user_permissions_user_id_permission_id_14a6b632_uniq` UNIQUE (`user_id`, `permission_id`);
 CREATE INDEX `django_session_expire_date_a5c62663` ON `django_session` (`expire_date`);
+<<<<<<< HEAD
+=======
+-- Índices por fecha: aceleran los reportes, que filtran por día o rango.
+CREATE INDEX `ventas_venta_fecha_f446e05a` ON `ventas_venta` (`fecha`);
+CREATE INDEX `ventas_ticket_generado_en_86b988ff` ON `ventas_ticket` (`generado_en`);
+CREATE INDEX `ventas_ocupacionmesa_inicio_d91fa675` ON `ventas_ocupacionmesa` (`inicio`);
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 -- ---------------------------------------------------------------------
 -- LLAVES FORÁNEAS (integridad referencial)
@@ -469,6 +502,13 @@ ALTER TABLE `ventas_detalleventa`
     ADD CONSTRAINT `ventas_detalleventa_producto_id_a820c807_fk_ventas_producto_id`
     FOREIGN KEY (`producto_id`)
     REFERENCES `ventas_producto` (`id`);
+<<<<<<< HEAD
+=======
+ALTER TABLE `ventas_detalleventa`
+    ADD CONSTRAINT `ventas_detalleventa_ticket_id_5e5b8218_fk_ventas_ticket_id`
+    FOREIGN KEY (`ticket_id`)
+    REFERENCES `ventas_ticket` (`id`);
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 -- ventas_pago
 ALTER TABLE `ventas_pago`
@@ -476,6 +516,15 @@ ALTER TABLE `ventas_pago`
     FOREIGN KEY (`venta_id`)
     REFERENCES `ventas_venta` (`id`);
 
+<<<<<<< HEAD
+=======
+-- ventas_ocupacionmesa
+ALTER TABLE `ventas_ocupacionmesa`
+    ADD CONSTRAINT `ventas_ocupacionmesa_mesa_id_f4312920_fk_ventas_mesa_id`
+    FOREIGN KEY (`mesa_id`)
+    REFERENCES `ventas_mesa` (`id`);
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 -- ventas_ticket
 ALTER TABLE `ventas_ticket`
     ADD CONSTRAINT `ventas_ticket_venta_id_22da0968_fk_ventas_venta_id`

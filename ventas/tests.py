@@ -483,12 +483,28 @@ class PruebasDeIntegracion(BaseDePruebas):
         venta = Venta.objects.get()
         self.assertEqual(venta.total, 6000)
 
+<<<<<<< HEAD
         # Entregar el ticket de cocina
         ticket_cocina = Ticket.objects.get(tipo="cocina")
         self.cliente.post(
             reverse("entregar_ticket", args=[ticket_cocina.id])
         )
         ticket_cocina.refresh_from_db()
+=======
+        # Cocina marca el pedido como listo y el mesero lo entrega
+        cocina = User.objects.create_user(username="cocina", password="x")
+        cocina.groups.add(Group.objects.create(name="Cocina"))
+        mesero = User.objects.create_user(username="mesero", password="x")
+        mesero.groups.add(Group.objects.create(name="Mesero"))
+        ticket_cocina = Ticket.objects.get(tipo="cocina")
+        c = Client()
+        c.force_login(cocina)
+        c.post(reverse("marcar_listo", args=[ticket_cocina.id]))
+        c.force_login(mesero)
+        c.post(reverse("entregar_ticket", args=[ticket_cocina.id]))
+        ticket_cocina.refresh_from_db()
+        self.assertTrue(ticket_cocina.listo)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         self.assertTrue(ticket_cocina.atendido)
 
         # Cobrar el pedido
@@ -549,8 +565,15 @@ class PruebasDeRendimiento(BaseDePruebas):
                 estado="pagada",
             )
 
+<<<<<<< HEAD
         # 13 consultas: incluye la verificación del rol del usuario.
         with self.assertNumQueries(13):
+=======
+        # 16 consultas fijas: incluye la verificación del rol del usuario,
+        # la revisión de jornadas o cajas de un día anterior sin cerrar y el
+        # conteo por estado de los botones de filtro (una sola consulta).
+        with self.assertNumQueries(16):
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             self.cliente.get(reverse("ventas_jornada"))
 
 
@@ -1145,6 +1168,7 @@ class PruebasPlanDePruebas(TestCase):
         self.assertEqual(Producto.objects.count(), total_productos)
 
 
+<<<<<<< HEAD
 class PruebasUnidad3YSeguridad(TestCase):
     """Pruebas de endurecimiento, reportes HU-24, HU-02, respaldo y NoSQL (Unidad 3)."""
 
@@ -1623,3 +1647,863 @@ class PruebasUnidad3YSeguridad(TestCase):
             _mismo_dia_anio_anterior(date(2024, 2, 29)),
             date(2023, 2, 28),
         )
+=======
+# ===================================================================
+# Evaluación 3: tickets en dos pasos, uso de mesas y reportes
+# ===================================================================
+
+from datetime import date
+from datetime import timedelta
+
+from .models import CierreCaja
+from .models import ClienteInterno
+from .models import OcupacionMesa
+from .models import HistorialAccion
+from .views import _mismo_dia_anio_anterior
+
+
+class BaseEvaluacion3(BaseDePruebas):
+    def setUp(self):
+        super().setUp()
+        self.cocina = User.objects.create_user(username="cocina", password="x")
+        self.cocina.groups.add(Group.objects.create(name="Cocina"))
+        self.mesero = User.objects.create_user(username="mesero", password="x")
+        self.mesero.groups.add(Group.objects.create(name="Mesero"))
+
+    def como(self, usuario):
+        cliente = Client()
+        cliente.force_login(usuario)
+        return cliente
+
+    def vender(self, tipo="rapida", mesa=None, cantidad=1, precio=3000,
+               medio="tarjeta"):
+        datos = {
+            "punto_venta": self.punto.id,
+            "tipo": tipo,
+            "medio_pago": medio,
+            "monto_recibido": "0",
+            "carrito": self.carrito(
+                [{"id": self.producto.id, "cantidad": cantidad,
+                  "precio": precio, "comentario": ""}]
+            ),
+        }
+        if mesa:
+            datos["mesa"] = mesa.id
+        self.como(self.cajero).post(reverse("nueva_venta"), datos)
+        return Venta.objects.order_by("-id").first()
+
+
+class PruebasTicketsDosPasos(BaseEvaluacion3):
+    def test_cocina_marca_listo_y_mesero_entrega_pedido_en_mesa(self):
+        venta = self.vender("mesa", self.mesa)
+        ticket = venta.tickets.get(tipo="cocina")
+        self.como(self.cocina).post(reverse("marcar_listo", args=[ticket.id]))
+        ticket.refresh_from_db()
+        self.assertTrue(ticket.listo)
+        self.assertFalse(ticket.atendido)
+        self.como(self.mesero).post(reverse("entregar_ticket", args=[ticket.id]))
+        ticket.refresh_from_db()
+        self.assertTrue(ticket.atendido)
+        self.assertIsNotNone(venta.detalles.get().fecha_entrega)
+
+    def test_no_se_puede_entregar_antes_de_estar_listo(self):
+        venta = self.vender("mesa", self.mesa)
+        ticket = venta.tickets.get(tipo="cocina")
+        self.como(self.mesero).post(reverse("entregar_ticket", args=[ticket.id]))
+        ticket.refresh_from_db()
+        self.assertFalse(ticket.atendido)
+
+    def test_mesero_y_cajero_no_pueden_marcar_listo(self):
+        ticket = self.vender().tickets.get(tipo="cocina")
+        for usuario in (self.mesero, self.cajero):
+            self.como(usuario).post(reverse("marcar_listo", args=[ticket.id]))
+        ticket.refresh_from_db()
+        self.assertFalse(ticket.listo)
+
+    def test_cada_rol_entrega_solo_lo_que_le_corresponde(self):
+        # Pedido en mesa: el cajero no lo entrega, el mesero sí.
+        en_mesa = self.vender("mesa", self.mesa).tickets.get(tipo="cocina")
+        self.como(self.cocina).post(reverse("marcar_listo", args=[en_mesa.id]))
+        self.como(self.cajero).post(reverse("entregar_ticket", args=[en_mesa.id]))
+        en_mesa.refresh_from_db()
+        self.assertFalse(en_mesa.atendido)
+        # Venta rápida: el mesero no la entrega, el cajero sí.
+        rapida = self.vender().tickets.get(tipo="cocina")
+        self.como(self.cocina).post(reverse("marcar_listo", args=[rapida.id]))
+        self.como(self.mesero).post(reverse("entregar_ticket", args=[rapida.id]))
+        rapida.refresh_from_db()
+        self.assertFalse(rapida.atendido)
+        self.como(self.cajero).post(reverse("entregar_ticket", args=[rapida.id]))
+        rapida.refresh_from_db()
+        self.assertTrue(rapida.atendido)
+
+    def test_marcar_dos_veces_no_cambia_la_hora_registrada(self):
+        ticket = self.vender().tickets.get(tipo="cocina")
+        cocina = self.como(self.cocina)
+        cocina.post(reverse("marcar_listo", args=[ticket.id]))
+        ticket.refresh_from_db()
+        primera = ticket.fecha_listo
+        time.sleep(0.01)
+        cocina.post(reverse("marcar_listo", args=[ticket.id]))
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.fecha_listo, primera)
+
+        cajero = self.como(self.cajero)
+        cajero.post(reverse("entregar_ticket", args=[ticket.id]))
+        ticket.refresh_from_db()
+        entrega = ticket.fecha_atencion
+        time.sleep(0.01)
+        cajero.post(reverse("entregar_ticket", args=[ticket.id]))
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.fecha_atencion, entrega)
+
+    def test_pantalla_muestra_el_boton_que_corresponde_a_cada_rol(self):
+        ticket = self.vender("mesa", self.mesa).tickets.get(tipo="cocina")
+        pantalla = self.como(self.cocina).get(reverse("tickets"))
+        self.assertContains(pantalla, reverse("marcar_listo", args=[ticket.id]))
+        pantalla = self.como(self.mesero).get(reverse("tickets"))
+        self.assertNotContains(pantalla, reverse("marcar_listo", args=[ticket.id]))
+        self.assertContains(pantalla, "Esperando a cocina")
+
+
+class PruebasUsoDeMesas(BaseEvaluacion3):
+    def test_ocupacion_queda_registrada_al_cobrar_y_liberar(self):
+        venta = self.vender("mesa", self.mesa)
+        ocupacion = OcupacionMesa.objects.get(mesa=self.mesa)
+        self.assertIsNone(ocupacion.fin)
+        self.como(self.cajero).post(
+            reverse("cobrar_venta", args=[venta.id]),
+            {"medio_pago": "tarjeta", "liberar_mesa": "si"},
+        )
+        ocupacion.refresh_from_db()
+        self.assertIsNotNone(ocupacion.fin)
+        self.assertEqual(ocupacion.minutos, 0)
+
+    def test_mesa_ocupada_mantiene_un_solo_registro_de_uso(self):
+        # Un segundo pedido en una mesa ocupada se rechaza, así que el
+        # registro de uso abierto y su hora de inicio no cambian.
+        self.vender("mesa", self.mesa)
+        self.mesa.refresh_from_db()
+        inicio = self.mesa.fecha_ocupacion
+        self.vender("mesa", self.mesa)
+        self.mesa.refresh_from_db()
+        self.assertEqual(self.mesa.fecha_ocupacion, inicio)
+        self.assertEqual(Venta.objects.filter(mesa=self.mesa).count(), 1)
+        self.assertEqual(OcupacionMesa.objects.filter(mesa=self.mesa).count(), 1)
+
+    def test_traslado_cierra_una_ocupacion_y_abre_otra(self):
+        destino = Mesa.objects.create(codigo="B1")
+        venta = self.vender("mesa", self.mesa)
+        self.como(self.cajero).post(
+            reverse("trasladar_venta", args=[venta.id]),
+            {"mesa_destino": destino.id},
+        )
+        self.assertIsNotNone(OcupacionMesa.objects.get(mesa=self.mesa).fin)
+        self.assertIsNone(OcupacionMesa.objects.get(mesa=destino).fin)
+
+
+class PruebasReportesEvaluacion3(BaseEvaluacion3):
+    def reporte(self, **parametros):
+        return self.como(self.admin).get(reverse("reportes"), parametros)
+
+    def test_mas_vendidos_multiplica_precio_por_cantidad(self):
+        self.vender(cantidad=3, precio=3000)
+        fila = list(self.reporte().context["mas_vendidos"])[0]
+        self.assertEqual(fila["cantidad"], 3)
+        self.assertEqual(fila["total"], 9000)
+
+    def test_29_de_febrero_no_rompe_la_comparacion(self):
+        self.assertEqual(_mismo_dia_anio_anterior(date(2028, 2, 29)), date(2027, 2, 28))
+        semana = _mismo_dia_anio_anterior(date(2028, 2, 29), "semana")
+        self.assertEqual(semana.weekday(), date(2028, 2, 29).weekday())
+
+    def test_mismo_dia_de_la_semana_del_anio_anterior(self):
+        hoy = timezone.localdate()
+        anterior = _mismo_dia_anio_anterior(hoy, "semana")
+        self.assertEqual(anterior.weekday(), hoy.weekday())
+        respuesta = self.reporte(comparar="semana")
+        self.assertEqual(respuesta.context["comparacion"]["desde_anterior"], anterior)
+
+    def test_filtro_por_fecha_muestra_solo_ese_dia(self):
+        venta = self.vender()
+        ayer = timezone.now() - timedelta(days=1)
+        Venta.objects.filter(id=venta.id).update(fecha=ayer)
+        self.assertEqual(self.reporte().context["resumen"]["cantidad"], 0)
+        dia = timezone.localdate(ayer).isoformat()
+        respuesta = self.reporte(desde=dia, hasta=dia)
+        self.assertEqual(respuesta.context["resumen"]["cantidad"], 1)
+
+    def test_fechas_invalidas_o_futuras_vuelven_a_hoy(self):
+        hoy = timezone.localdate()
+        for parametros in (
+            {"desde": "2026-13-45"},
+            {"desde": (hoy + timedelta(days=3)).isoformat()},
+            {"desde": "2020-01-01", "hasta": hoy.isoformat()},
+        ):
+            respuesta = self.reporte(**parametros)
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(respuesta.context["desde"], hoy)
+
+    def test_reporte_de_control(self):
+        cliente_interno = ClienteInterno.objects.create(
+            rut="11111111-1", nombre="Ana Trabajadora", area="Cocina"
+        )
+        Venta.objects.create(
+            usuario=self.cajero, jornada=self.jornada, caja=self.caja,
+            tipo="rapida", medio_pago="interno", total=2500,
+            cliente_interno=cliente_interno,
+        )
+        Venta.objects.create(
+            usuario=self.cajero, jornada=self.jornada, caja=self.caja,
+            tipo="rapida", medio_pago="efectivo", total=4000,
+            estado="anulada", anulada=True, motivo_anulacion="Error de digitación",
+        )
+        CierreCaja.objects.create(
+            caja=self.caja, monto_esperado=20000, monto_contado=19000,
+            diferencia=-1000,
+        )
+        control = self.reporte().context["control"]
+        self.assertEqual(control["cierres_con_diferencia"], 1)
+        self.assertEqual(control["suma_diferencias"], -1000)
+        self.assertEqual(control["total_anulado"], 4000)
+        self.assertEqual(list(control["consumo_interno"])[0]["total"], 2500)
+
+    def test_tiempos_de_preparacion_y_entrega(self):
+        ticket = self.vender().tickets.get(tipo="cocina")
+        self.como(self.cocina).post(reverse("marcar_listo", args=[ticket.id]))
+        self.como(self.cajero).post(reverse("entregar_ticket", args=[ticket.id]))
+        tiempos = self.reporte().context["tiempos"]
+        self.assertEqual(tiempos["pedidos"], 1)
+        self.assertEqual(tiempos["preparacion"], 0)
+        self.assertEqual(tiempos["por_punto"][0]["punto"], "Restaurante")
+
+
+class PruebasDeEstres(BaseEvaluacion3):
+    """PE: volumen alto de datos (estrés) para reportes y tickets."""
+
+    def _cargar_ventas(self, cantidad, dias):
+        ahora = timezone.now()
+        ventas = Venta.objects.bulk_create(
+            [
+                Venta(
+                    usuario=self.cajero, jornada=self.jornada, caja=self.caja,
+                    punto_venta=self.punto, tipo="rapida", medio_pago="efectivo",
+                    total=3000, codigo=f"E-{n:06d}",
+                )
+                for n in range(cantidad)
+            ]
+        )
+        for n, v in enumerate(ventas):
+            v.fecha = ahora - timedelta(days=n % dias)
+        Venta.objects.bulk_update(ventas, ["fecha"], batch_size=500)
+        DetalleVenta.objects.bulk_create(
+            [
+                DetalleVenta(venta=v, producto=self.producto, cantidad=1,
+                             precio=3000, precio_original=3000)
+                for v in ventas
+            ]
+        )
+        return ventas
+
+    def test_pe01_reporte_de_un_anio_con_5000_ventas(self):
+        self._cargar_ventas(5000, 365)
+        hoy = timezone.localdate()
+        inicio = time.perf_counter()
+        respuesta = self.como(self.admin).get(
+            reverse("reportes"),
+            {"desde": (hoy - timedelta(days=364)).isoformat(),
+             "hasta": hoy.isoformat()},
+        )
+        segundos = time.perf_counter() - inicio
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.context["resumen"]["cantidad"], 5000)
+        self.assertLess(segundos, 3)
+
+    def test_pe02_pantalla_de_tickets_con_300_pedidos_pendientes(self):
+        ventas = self._cargar_ventas(300, 1)
+        Ticket.objects.bulk_create(
+            [Ticket(venta=v, tipo="cocina") for v in ventas]
+        )
+        inicio = time.perf_counter()
+        respuesta = self.como(self.cocina).get(reverse("tickets"))
+        segundos = time.perf_counter() - inicio
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(len(respuesta.context["pendientes"]), 300)
+        self.assertLess(segundos, 2)
+
+
+class PruebasCoberturaCasosDeUso(BaseEvaluacion3):
+    """Pruebas que completan la cobertura de los 25 casos de uso."""
+
+    def test_cu02_usuario_cambia_su_contrasena(self):
+        c = self.como(self.cajero)
+        r = c.post(reverse("password_change"), {
+            "old_password": "ClaveSegura123",
+            "new_password1": "SafariNueva2026",
+            "new_password2": "SafariNueva2026",
+        })
+        self.cajero.refresh_from_db()
+        self.assertTrue(self.cajero.check_password("SafariNueva2026"))
+        self.assertTrue(
+            HistorialAccion.objects.filter(accion="Cambio de contraseña").exists()
+        )
+
+    def test_cu02_contrasena_actual_incorrecta_es_rechazada(self):
+        respuesta = self.como(self.cajero).post(reverse("password_change"), {
+            "old_password": "otra",
+            "new_password1": "SafariNueva2026",
+            "new_password2": "SafariNueva2026",
+        })
+        self.assertEqual(respuesta.status_code, 200)
+        self.cajero.refresh_from_db()
+        self.assertTrue(self.cajero.check_password("ClaveSegura123"))
+
+    def test_cu04_administrador_crea_punto_de_venta(self):
+        self.como(self.admin).post(reverse("crear_punto_venta"), {
+            "codigo": "PV-09", "nombre": "Heladería", "ubicacion": "Entrada",
+            "activo": "on",
+        })
+        self.assertTrue(PuntoVenta.objects.filter(codigo="PV-09").exists())
+        self.assertTrue(
+            HistorialAccion.objects.filter(accion="Alta de punto de venta").exists()
+        )
+
+    def test_cu08_cliente_interno_valido_y_rut_invalido(self):
+        admin = self.como(self.admin)
+        admin.post(reverse("crear_cliente_interno"), {
+            "rut": "11.111.111-1", "nombre": "Ana Soto", "area": "Cocina",
+            "activo": "on",
+        })
+        admin.post(reverse("crear_cliente_interno"), {
+            "rut": "11.111.111-2", "nombre": "Rut Malo", "area": "Cocina",
+            "activo": "on",
+        })
+        self.assertEqual(ClienteInterno.objects.count(), 1)
+
+    def test_cu13_convenio_aplica_su_descuento(self):
+        from .models import Convenio
+        convenio = Convenio.objects.create(
+            nombre="Colegio", empresa="Colegio X", descuento=10
+        )
+        self.como(self.cajero).post(reverse("nueva_venta"), {
+            "punto_venta": self.punto.id, "tipo": "rapida",
+            "medio_pago": "tarjeta", "monto_recibido": "0",
+            "convenio": convenio.id,
+            "carrito": self.carrito([{"id": self.producto.id, "cantidad": 2,
+                                      "precio": 3000, "comentario": ""}]),
+        })
+        venta = Venta.objects.get()
+        self.assertEqual(venta.descuento, 600)
+        self.assertEqual(venta.total, 5400)
+
+    def test_cu15_consumo_interno_requiere_trabajador(self):
+        trabajador = ClienteInterno.objects.create(
+            rut="11111111-1", nombre="Ana Soto", area="Cocina"
+        )
+        datos = {
+            "punto_venta": self.punto.id, "tipo": "rapida",
+            "medio_pago": "interno", "monto_recibido": "0",
+            "carrito": self.carrito([{"id": self.producto.id, "cantidad": 1,
+                                      "precio": 3000, "comentario": ""}]),
+        }
+        cajero = self.como(self.cajero)
+        cajero.post(reverse("nueva_venta"), datos)
+        self.assertFalse(Venta.objects.exists())
+        cajero.post(reverse("nueva_venta"), {**datos, "cliente_interno": trabajador.id})
+        self.assertEqual(Venta.objects.get().cliente_interno, trabajador)
+
+
+class PruebasPedidoDeJornadaAnterior(BaseEvaluacion3):
+    """Caso real: una jornada no se cerró y su pedido de mesa quedó abierto.
+
+    Regla: un pedido de un día anterior no se cobra en la caja de hoy; el
+    administrador lo anula con su motivo y luego cierra esa jornada.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.jornada_vieja = Jornada.objects.create(
+            fecha=timezone.localdate() - timedelta(days=6),
+            usuario_apertura=self.cajero,
+        )
+        self.mesa.ocupar()
+        self.venta_vieja = Venta.objects.create(
+            usuario=self.cajero, jornada=self.jornada_vieja, mesa=self.mesa,
+            tipo="mesa", medio_pago="pendiente", estado="abierta", total=3000,
+        )
+
+    def anular(self):
+        return self.como(self.admin).post(
+            reverse("anular_venta", args=[self.venta_vieja.id]),
+            {"motivo": "Cliente se retiró sin pagar"},
+        )
+
+    def test_pedido_anterior_aparece_en_pedidos_abiertos(self):
+        respuesta = self.como(self.cajero).get(reverse("mesas"))
+        self.assertIn(self.venta_vieja, respuesta.context["ventas_abiertas"])
+        self.assertContains(respuesta, "Jornada anterior")
+
+    def test_pedido_anterior_no_se_cobra_en_la_caja_de_hoy(self):
+        self.como(self.cajero).post(
+            reverse("cobrar_venta", args=[self.venta_vieja.id]),
+            {"medio_pago": "efectivo", "monto_recibido": "5000"},
+        )
+        self.venta_vieja.refresh_from_db()
+        self.assertEqual(self.venta_vieja.estado, "abierta")
+        self.assertEqual(self.caja.efectivo_esperado(), 20000)
+
+    def test_liberar_indica_que_el_pedido_se_debe_anular(self):
+        respuesta = self.como(self.cajero).post(
+            reverse("liberar_mesa", args=[self.mesa.id]), follow=True
+        )
+        self.assertContains(respuesta, self.venta_vieja.codigo)
+        self.assertContains(respuesta, "lo anula al cerrar esa jornada")
+
+    def test_anular_con_motivo_libera_la_mesa(self):
+        self.anular()
+        self.venta_vieja.refresh_from_db()
+        self.mesa.refresh_from_db()
+        self.assertEqual(self.venta_vieja.estado, "anulada")
+        self.assertEqual(self.mesa.estado, "disponible")
+
+    def test_no_se_abre_caja_con_una_jornada_anterior_abierta(self):
+        Caja.objects.all().delete()
+        Jornada.objects.filter(id=self.jornada.id).delete()
+        self.como(self.cajero).post(reverse("abrir_caja"), {"monto_inicial": "10000"})
+        self.assertFalse(Jornada.objects.filter(fecha=timezone.localdate()).exists())
+
+    def test_cajero_cierra_su_caja_del_dia_anterior(self):
+        caja_vieja = Caja.objects.create(
+            usuario=self.cajero, jornada=self.jornada_vieja, monto_inicial=5000
+        )
+        self.como(self.cajero).post(reverse("cerrar_caja"), {
+            "billetes_20000": 0, "billetes_10000": 0, "billetes_5000": 1,
+            "billetes_1000": 0, "monedas_500": 0, "monedas_100": 0,
+            "monedas_50": 0, "monedas_5": 0, "monedas_1": 0, "observacion": "",
+        })
+        caja_vieja.refresh_from_db()
+        self.caja.refresh_from_db()
+        self.assertFalse(caja_vieja.abierta)
+        self.assertTrue(self.caja.abierta)
+
+    def test_cerrar_la_jornada_anterior_no_libera_mesas_de_hoy(self):
+        mesa_hoy = Mesa.objects.create(codigo="B1")
+        self.vender("mesa", mesa_hoy)
+        admin = self.como(self.admin)
+        admin.post(reverse("cerrar_jornada"))          # bloqueada: pedido pendiente
+        self.jornada_vieja.refresh_from_db()
+        self.assertTrue(self.jornada_vieja.abierta)
+        self.anular()
+        admin.post(reverse("cerrar_jornada"))
+        self.jornada_vieja.refresh_from_db()
+        self.jornada.refresh_from_db()
+        mesa_hoy.refresh_from_db()
+        self.assertFalse(self.jornada_vieja.abierta)
+        self.assertTrue(self.jornada.abierta)
+        self.assertEqual(mesa_hoy.estado, "ocupada")
+
+    def test_cajero_avisa_y_el_admin_ve_el_aviso(self):
+        cajero = self.como(self.cajero)
+        self.assertContains(cajero.get(reverse("inicio")), "Avisar al administrador")
+        cajero.post(reverse("avisar_jornada_pendiente"))
+        self.assertContains(cajero.get(reverse("inicio")), "Ya avisaste al administrador")
+        self.assertContains(self.como(self.admin).get(reverse("inicio")), "avisó el")
+
+    def test_admin_cierra_la_jornada_anterior_de_una_vez(self):
+        caja_vieja = Caja.objects.create(
+            usuario=self.cajero, jornada=self.jornada_vieja, monto_inicial=50000
+        )
+        self.como(self.admin).post(reverse("cerrar_jornada"), {
+            "motivo": "Cliente se retiró sin pagar",
+            f"contado_{caja_vieja.id}": "48.000",
+        })
+        self.jornada_vieja.refresh_from_db()
+        self.venta_vieja.refresh_from_db()
+        caja_vieja.refresh_from_db()
+        self.mesa.refresh_from_db()
+        self.assertFalse(self.jornada_vieja.abierta)
+        self.assertEqual(self.venta_vieja.estado, "anulada")
+        self.assertFalse(caja_vieja.abierta)
+        self.assertEqual(caja_vieja.cierre.diferencia, -2000)
+        self.assertEqual(self.mesa.estado, "disponible")
+        self.assertNotContains(
+            self.como(self.cajero).get(reverse("inicio")), "no se cerró"
+        )
+
+    def test_cierre_sin_efectivo_contado_no_cierra_la_jornada(self):
+        Caja.objects.create(
+            usuario=self.cajero, jornada=self.jornada_vieja, monto_inicial=50000
+        )
+        self.como(self.admin).post(reverse("cerrar_jornada"), {
+            "motivo": "Cliente se retiró sin pagar",
+        })
+        self.jornada_vieja.refresh_from_db()
+        self.venta_vieja.refresh_from_db()
+        self.assertTrue(self.jornada_vieja.abierta)
+        self.assertEqual(self.venta_vieja.estado, "abierta")
+
+
+class PruebasCuentaDesactivada(BaseEvaluacion3):
+    """¿Qué pasa si el administrador desactiva a un cajero con su caja abierta?"""
+
+    def desactivar(self):
+        return self.como(self.admin).post(
+            reverse("cambiar_estado_usuario", args=[self.cajero.id]), follow=True
+        )
+
+    def test_cuenta_desactivada_sale_del_sistema_aunque_tenga_sesion(self):
+        sesion_cajero = self.como(self.cajero)
+        self.assertEqual(sesion_cajero.get(reverse("inicio")).status_code, 200)
+        self.desactivar()
+        respuesta = sesion_cajero.get(reverse("inicio"))
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn(reverse("login"), respuesta["Location"])
+        self.assertFalse(Client().login(username="cajero", password="ClaveSegura123"))
+
+    def test_desactivar_cajero_con_caja_abierta_avisa_al_administrador(self):
+        self.assertContains(self.desactivar(), "tenía su caja abierta")
+
+    def test_admin_cierra_la_caja_del_desactivado_y_la_jornada_el_mismo_dia(self):
+        self.desactivar()
+        self.como(self.admin).post(
+            reverse("cerrar_jornada"), {f"contado_{self.caja.id}": "19000"}
+        )
+        self.caja.refresh_from_db()
+        self.jornada.refresh_from_db()
+        self.assertFalse(self.caja.abierta)
+        self.assertEqual(self.caja.cierre.diferencia, -1000)
+        self.assertIn("desactivada", self.caja.cierre.observacion)
+        self.assertFalse(self.jornada.abierta)
+
+    def test_caja_de_un_cajero_activo_sigue_bloqueando_el_cierre(self):
+        otro = User.objects.create_user(username="otro", password="x")
+        otro.groups.add(Group.objects.get(name="Cajero"))
+        Caja.objects.create(usuario=otro, jornada=self.jornada, monto_inicial=10000)
+        self.desactivar()
+        self.como(self.admin).post(
+            reverse("cerrar_jornada"), {f"contado_{self.caja.id}": "20000"}
+        )
+        self.jornada.refresh_from_db()
+        self.caja.refresh_from_db()
+        self.assertFalse(self.caja.abierta)
+        self.assertTrue(self.jornada.abierta)
+
+
+class PruebasUnaCajaPorDia(BaseEvaluacion3):
+    """¿Qué pasa si alguien intenta abrir caja otra vez el mismo día?"""
+
+    def test_no_se_abre_otra_caja_despues_de_cerrarla(self):
+        self.caja.abierta = False
+        self.caja.save()
+        respuesta = self.como(self.cajero).post(
+            reverse("abrir_caja"), {"monto_inicial": "1000"}, follow=True
+        )
+        self.assertContains(respuesta, "Ya cerraste tu caja hoy")
+        self.assertEqual(
+            Caja.objects.filter(usuario=self.cajero, jornada=self.jornada).count(), 1
+        )
+
+    def test_no_se_abre_caja_con_la_jornada_de_hoy_cerrada(self):
+        Caja.objects.update(abierta=False)
+        self.jornada.abierta = False
+        self.jornada.save()
+        otro = User.objects.create_user(username="otro", password="x")
+        otro.groups.add(Group.objects.get(name="Cajero"))
+        respuesta = self.como(otro).post(
+            reverse("abrir_caja"), {"monto_inicial": "1000"}, follow=True
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "ya fue cerrada por el administrador")
+        self.assertFalse(Caja.objects.filter(usuario=otro).exists())
+
+    def test_otro_cajero_si_puede_abrir_su_caja_el_mismo_dia(self):
+        self.caja.abierta = False
+        self.caja.save()
+        otro = User.objects.create_user(username="otro", password="x")
+        otro.groups.add(Group.objects.get(name="Cajero"))
+        self.como(otro).post(reverse("abrir_caja"), {"monto_inicial": "1000"})
+        self.assertTrue(Caja.objects.filter(usuario=otro, abierta=True).exists())
+
+
+class PruebasMesaEnLaVenta(BaseEvaluacion3):
+    """¿Qué pasa si la mesa elegida se deshabilita u ocupa antes de vender?"""
+
+    def datos(self, mesa_texto, tipo="mesa"):
+        return {
+            "punto_venta": self.punto.id,
+            "tipo": tipo,
+            "medio_pago": "tarjeta",
+            "monto_recibido": "0",
+            "mesa": mesa_texto,
+            "carrito": self.carrito(
+                [{"id": self.producto.id, "cantidad": 2, "precio": 3000,
+                  "comentario": ""}]
+            ),
+        }
+
+    def test_mesa_deshabilitada_no_registra_la_venta_y_mantiene_en_mesa(self):
+        self.mesa.habilitada = False
+        self.mesa.estado = "deshabilitada"
+        self.mesa.save()
+        antes = Venta.objects.count()
+        respuesta = self.como(self.cajero).post(
+            reverse("nueva_venta"), self.datos(self.mesa.codigo)
+        )
+        self.assertEqual(Venta.objects.count(), antes)
+        self.assertContains(respuesta, "está deshabilitada")
+        self.assertContains(respuesta, 'id="tipo-mesa" value="mesa" checked')
+        self.assertEqual(respuesta.context["carrito_inicial"],
+                         self.datos("")["carrito"])
+
+    def test_mesa_ocupada_no_registra_la_venta(self):
+        self.mesa.ocupar()
+        antes = Venta.objects.count()
+        respuesta = self.como(self.cajero).post(
+            reverse("nueva_venta"), self.datos(self.mesa.codigo)
+        )
+        self.assertEqual(Venta.objects.count(), antes)
+        self.assertContains(respuesta, "está ocupada")
+
+    def test_se_puede_escribir_la_mesa_a_mano(self):
+        texto = " mesa " + self.mesa.codigo.lower()
+        self.como(self.cajero).post(reverse("nueva_venta"), self.datos(texto))
+        venta = Venta.objects.order_by("-id").first()
+        self.assertEqual(venta.mesa, self.mesa)
+        self.mesa.refresh_from_db()
+        self.assertEqual(self.mesa.estado, "ocupada")
+
+    def test_mesa_que_no_existe(self):
+        antes = Venta.objects.count()
+        respuesta = self.como(self.cajero).post(
+            reverse("nueva_venta"), self.datos("Z9")
+        )
+        self.assertEqual(Venta.objects.count(), antes)
+        self.assertContains(respuesta, "no existe")
+
+
+class PruebasCobroSinEntregar(BaseEvaluacion3):
+    """¿Qué pasa si se cobra un pedido de mesa que aún no se entrega?"""
+
+    def test_avisa_y_propone_no_liberar_la_mesa(self):
+        venta = self.vender("mesa", self.mesa)
+        respuesta = self.como(self.cajero).get(
+            reverse("cobrar_venta", args=[venta.id])
+        )
+        self.assertContains(respuesta, "aún no se entrega completo")
+        self.assertContains(respuesta, self.producto.nombre)
+        self.assertContains(respuesta, 'value="no" checked')
+
+    def test_pedido_entregado_no_muestra_aviso(self):
+        venta = self.vender("mesa", self.mesa)
+        venta.detalles.update(entregado=True)
+        venta.tickets.update(listo=True, atendido=True)
+        respuesta = self.como(self.cajero).get(
+            reverse("cobrar_venta", args=[venta.id])
+        )
+        self.assertNotContains(respuesta, "aún no se entrega completo")
+        self.assertContains(respuesta, 'value="si" checked')
+
+
+class PruebasAgregarAlPedido(BaseEvaluacion3):
+    """¿Qué pasa si la mesa pide más productos después del primer pedido?"""
+
+    def setUp(self):
+        super().setUp()
+        self.pedido = self.vender("mesa", self.mesa, cantidad=3, precio=3000)
+        self.otro = Producto.objects.create(
+            nombre="Papas fritas prueba", categoria=self.producto.categoria,
+            precio=2000, tipo=self.producto.tipo, activo=True,
+        )
+        MenuProducto.objects.create(punto_venta=self.punto, producto=self.otro)
+
+    def agregar(self, usuario=None, venta=None):
+        venta = venta or self.pedido
+        return self.como(usuario or self.cajero).post(
+            reverse("nueva_venta"),
+            {
+                "punto_venta": self.punto.id,
+                "agregar_a": venta.id,
+                "carrito": self.carrito(
+                    [{"id": self.otro.id, "cantidad": 3, "precio": 2000,
+                      "comentario": ""}]
+                ),
+            },
+            follow=True,
+        )
+
+    def test_suma_a_la_misma_cuenta_sin_crear_otra_venta(self):
+        antes = Venta.objects.count()
+        respuesta = self.agregar()
+        self.assertEqual(Venta.objects.count(), antes)
+        self.pedido.refresh_from_db()
+        self.assertEqual(self.pedido.total, 9000 + 6000)
+        self.assertEqual(self.pedido.detalles.count(), 2)
+        self.assertContains(respuesta, "Nuevo total")
+
+    def test_el_ticket_nuevo_solo_trae_lo_agregado(self):
+        self.agregar()
+        tickets = list(
+            self.pedido.tickets.filter(tipo=self.pedido.tickets.exclude(
+                tipo="cliente").first().tipo).order_by("id")
+        )
+        self.assertEqual(len(tickets), 2)
+        self.assertEqual(
+            [d.producto for d in tickets[0].productos()], [self.producto]
+        )
+        self.assertEqual(
+            [d.producto for d in tickets[1].productos()], [self.otro]
+        )
+        self.assertEqual(self.pedido.tickets.filter(tipo="cliente").count(), 1)
+
+    def test_el_mesero_tambien_puede_agregar(self):
+        self.agregar(self.mesero)
+        self.pedido.refresh_from_db()
+        self.assertEqual(self.pedido.total, 15000)
+
+    def test_no_se_agrega_a_un_pedido_cobrado(self):
+        self.pedido.estado = "pagada"
+        self.pedido.save()
+        respuesta = self.agregar()
+        self.assertContains(respuesta, "sin cobrar")
+        self.assertEqual(self.pedido.detalles.count(), 1)
+
+    def test_entregar_el_ticket_nuevo_no_marca_lo_anterior(self):
+        self.agregar()
+        nuevo = self.pedido.tickets.exclude(tipo="cliente").order_by("-id").first()
+        nuevo.listo = True
+        nuevo.save()
+        self.como(self.admin).post(reverse("entregar_ticket", args=[nuevo.id]))
+        self.assertTrue(self.pedido.detalles.get(producto=self.otro).entregado)
+        self.assertFalse(self.pedido.detalles.get(producto=self.producto).entregado)
+
+
+class PruebasPaginacionMantenedores(BaseEvaluacion3):
+    """Las listas de los mantenedores se muestran por páginas."""
+
+    def setUp(self):
+        super().setUp()
+        for i in range(1, 13):
+            Mesa.objects.create(codigo=f"Z{i % 10}" if i < 10 else f"Y{i % 10}")
+
+    def test_por_defecto_muestra_10_filas(self):
+        respuesta = self.como(self.admin).get(reverse("administrar_mesas"))
+        pagina = respuesta.context["mesas"]
+        self.assertEqual(len(pagina.object_list), 10)
+        self.assertContains(respuesta, "Filas por página")
+
+    def test_se_elige_5_y_se_recuerda_en_otro_mantenedor(self):
+        cliente = self.como(self.admin)
+        respuesta = cliente.get(reverse("administrar_mesas") + "?por_pagina=5&pagina=2")
+        self.assertEqual(len(respuesta.context["mesas"].object_list), 5)
+        self.assertEqual(respuesta.context["mesas"].number, 2)
+        otra = cliente.get(reverse("usuarios"))
+        self.assertEqual(otra.context["usuarios"].paginator.per_page, 5)
+
+    def test_pagina_fuera_de_rango_muestra_la_ultima(self):
+        respuesta = self.como(self.admin).get(reverse("administrar_mesas") + "?pagina=99")
+        pagina = respuesta.context["mesas"]
+        self.assertEqual(pagina.number, pagina.paginator.num_pages)
+
+
+class PruebasEsperadoAlCerrarJornada(BaseEvaluacion3):
+    """El administrador ve cuánto debería haber en cada caja que cierra."""
+
+    def test_muestra_lo_esperado_de_la_caja(self):
+        venta = self.vender("rapida")
+        Venta.objects.filter(id=venta.id).update(medio_pago="efectivo")
+        self.como(self.admin).post(
+            reverse("cambiar_estado_usuario", args=[self.cajero.id])
+        )
+        respuesta = self.como(self.admin).get(reverse("cerrar_jornada"))
+        caja = respuesta.context["cajas_pendientes"][0]
+        self.assertEqual(caja.esperado, self.caja.efectivo_esperado())
+        self.assertGreater(caja.efectivo_ventas, 0)
+        self.assertContains(respuesta, "Debería haber")
+        self.assertContains(respuesta, f'data-esperado="{caja.esperado}"')
+
+
+class PruebasFiltrosDelMenu(BaseEvaluacion3):
+    """Cada categoría aparece una sola vez en los filtros del punto de venta."""
+
+    def test_categorias_sin_repetir(self):
+        otra = Categoria.objects.create(nombre="Zeta prueba")
+        for posicion, (nombre, categoria) in enumerate(
+            [("A1", otra), ("A2", self.producto.categoria), ("A3", otra)], start=5
+        ):
+            producto = Producto.objects.create(
+                nombre=nombre, categoria=categoria, precio=1000, tipo="terminado"
+            )
+            MenuProducto.objects.create(
+                punto_venta=self.punto, producto=producto, posicion=posicion
+            )
+        respuesta = self.como(self.cajero).get(
+            reverse("nueva_venta") + f"?punto={self.punto.id}"
+        )
+        html = respuesta.content.decode()
+        filtros = html.split('id="filtro-categorias"')[1].split("</div>")[0]
+        self.assertEqual(filtros.count("Zeta prueba"), 1)
+
+
+class PruebasPaginasResumidas(BaseEvaluacion3):
+    """Con muchas páginas, la barra muestra solo las cercanas y puntos suspensivos."""
+
+    def test_muchas_paginas_se_resumen(self):
+        for i in range(60):
+            Mesa.objects.create(codigo=f"Q{i:02d}"[:7])
+        respuesta = self.como(self.admin).get(
+            reverse("administrar_mesas") + "?por_pagina=5&pagina=6"
+        )
+        self.assertContains(respuesta, "…")
+        self.assertNotContains(respuesta, "&amp;pagina=10\"")
+
+
+class PruebasFiltroVentasDelDia(BaseEvaluacion3):
+    """Ventas del día: filtros por estado y folio (aporte de Wayans Crespo)."""
+
+    def test_filtra_por_estado_y_folio(self):
+        pagada = self.vender()
+        abierta = self.vender(tipo="mesa", mesa=Mesa.objects.create(codigo="H7"))
+        self.assertEqual(abierta.estado, "abierta")
+        cliente = self.como(self.cajero)
+        url = reverse("ventas_jornada")
+
+        respuesta = cliente.get(url + "?estado=abierta")
+        self.assertContains(respuesta, "<strong>%s</strong>" % abierta.codigo)
+        self.assertNotContains(respuesta, "<strong>%s</strong>" % pagada.codigo)
+
+        respuesta = cliente.get(url + "?q=" + pagada.codigo)
+        self.assertContains(respuesta, "<strong>%s</strong>" % pagada.codigo)
+        self.assertNotContains(respuesta, "<strong>%s</strong>" % abierta.codigo)
+
+        respuesta = cliente.get(url + "?q=NO-EXISTE")
+        self.assertContains(respuesta, "No hay ventas que coincidan con el filtro.")
+
+    def test_botones_por_estado_con_cantidad_filtran_con_un_toque(self):
+        self.vender()
+        self.vender(tipo="mesa", mesa=Mesa.objects.create(codigo="H6"))
+        respuesta = self.como(self.cajero).get(reverse("ventas_jornada"))
+        self.assertContains(respuesta, 'href="?estado=abierta"')
+        self.assertContains(respuesta, 'href="?estado=anulada"')
+        self.assertEqual(
+            [(n, c) for _, n, c in respuesta.context["botones_estado"]],
+            [("Todas", 2), ("Pagadas", 1), ("Por cobrar", 1), ("Anuladas", 0)],
+        )
+
+    def test_estado_invalido_no_filtra(self):
+        venta = self.vender()
+        respuesta = self.como(self.cajero).get(reverse("ventas_jornada") + "?estado=xyz")
+        self.assertContains(respuesta, "<strong>%s</strong>" % venta.codigo)
+
+
+class PruebasCarritoSeguro(TestCase):
+    """El carrito descarta los decimales del descuento como el servidor y
+    escapa el nombre del producto (aportes de Wayans Crespo)."""
+
+    def test_pos_js_igual_al_servidor_y_escapa_html(self):
+        from pathlib import Path
+        from django.conf import settings
+        codigo = (Path(settings.BASE_DIR) / "static" / "js" / "pos.js").read_text(encoding="utf-8")
+        self.assertIn("Math.floor((subtotal * porcentaje) / 100)", codigo)
+        self.assertNotIn("Math.round((subtotal * porcentaje) / 100)", codigo)
+        self.assertIn("escaparHTML(linea.nombre)", codigo)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

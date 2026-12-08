@@ -72,6 +72,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+<<<<<<< HEAD
 try:
     import whitenoise  # noqa: F401
 
@@ -79,6 +80,8 @@ try:
 except ImportError:
     pass
 
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 # -------------------------------------------------------------------
 # Configuración principal
 # -------------------------------------------------------------------
@@ -113,7 +116,11 @@ WSGI_APPLICATION = "parque_safari.wsgi.application"
 # Base de datos
 # -------------------------------------------------------------------
 # El prototipo funciona con SQLite (sin instalación adicional).
+<<<<<<< HEAD
 # Si se define DB_ENGINE=mysql en el .env, se usa MySQL 8.0,
+=======
+# Si se define DB_ENGINE=mysql en el .env, se usa MySQL 8.4,
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 # que es el motor declarado para el modelo físico del informe.
 
 if os.getenv("DB_ENGINE") == "mysql":
@@ -242,9 +249,13 @@ CSRF_USE_SESSIONS = False
 # -------------------------------------------------------------------
 
 if not DEBUG:
+<<<<<<< HEAD
     SECURE_SSL_REDIRECT = (
         os.getenv("SECURE_SSL_REDIRECT", "True").lower() == "true"
     )
+=======
+    SECURE_SSL_REDIRECT = True
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     SECURE_HSTS_SECONDS = 31536000
 
@@ -261,6 +272,7 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https" )
 
 # -------------------------------------------------------------------
+<<<<<<< HEAD
 # Auditoría documental NoSQL opcional (MongoDB / JSONL, Criterio 3.1.2)
 # -------------------------------------------------------------------
 
@@ -271,6 +283,8 @@ MONGO_DB = os.getenv("MONGO_DB", "parque_safari_audit").strip()
 AUDIT_JSONL_PATH = os.getenv("AUDIT_JSONL_PATH", "").strip()
 
 # -------------------------------------------------------------------
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 # Mensajes de Django
 # -------------------------------------------------------------------
 
@@ -285,6 +299,7 @@ MESSAGE_TAGS = {
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+<<<<<<< HEAD
     "formatters": {
         "estandar": {
             "format": "[{asctime}] {levelname} {name}: {message}",
@@ -303,13 +318,27 @@ LOGGING = {
         "consola": {
             "class": "logging.StreamHandler",
             "formatter": "estandar",
+=======
+    "handlers": {
+        "archivo": {
+            "class": "logging.FileHandler",
+            "filename": BASE_DIR / "sistema.log",
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         },
     },
     "loggers": {
         "ventas": {
+<<<<<<< HEAD
             "handlers": ["archivo", "consola"],
             "level": "INFO",
             "propagate": False,
         },
     },
 }
+=======
+            "handlers": ["archivo"],
+            "level": "INFO",
+        },
+    },
+}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

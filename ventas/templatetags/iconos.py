@@ -1,6 +1,10 @@
 """Íconos SVG de la interfaz (línea simple) e ilustraciones de animales."""
 
 from django import template
+<<<<<<< HEAD
+=======
+from django.templatetags.static import static
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
@@ -170,6 +174,120 @@ def _normalizar(texto):
     return "".join(c for c in texto if not unicodedata.combining(c))
 
 
+<<<<<<< HEAD
+=======
+# Ilustraciones de productos: Fluent Emoji Flat (Microsoft, licencia MIT),
+# guardadas en static/img/productos. Se elige por palabras del nombre (las
+# más específicas primero) y, si no hay coincidencia, por la categoría.
+EMOJIS = [
+    (('mini hamburguesa', 'hamburguesa'), "1f354"),
+    (('pizza',), "1f355"),
+    (('lasana',), "1f958"),
+    (('spaghetti', 'tallarin'), "1f35d"),
+    (('cazuela',), "1f372"),
+    (('pastel de choclo', 'kuchen'), "1f967"),
+    (('lomo a lo pobre',), "1f969"),
+    (('costillar',), "1f356"),
+    (('pescado',), "1f41f"),
+    (('tabla',), "1f9c0"),
+    (('pollo asado', 'pollo apanado', 'nuggets'), "1f357"),
+    (('fajita', 'wrap'), "1f32f"),
+    (('quesadilla',), "1fad3"),
+    (('ensalada chilena',), "1f345"),
+    (('ensalada',), "1f957"),
+    (('empanada',), "1f95f"),
+    (('papas fritas en bolsa',), "1f954"),
+    (('papas fritas', 'salchipapa'), "1f35f"),
+    (('completo', 'vienesa', 'hot dog'), "1f32d"),
+    (('churrasco', 'barros', 'chacarero', 'lomito', 'sandwich'), "1f96a"),
+    (('croissant', 'medialuna'), "1f950"),
+    (('torta',), "1f370"),
+    (('brownie',), "1f36b"),
+    (('mote',), "1f351"),
+    (('galle',), "1f36a"),
+    (('mani',), "1f95c"),
+    (('cabritas',), "1f37f"),
+    (('algodon',), "1f36d"),
+    (('banana split', 'chocobanana'), "1f34c"),
+    (('milkshake',), "1f95b"),
+    (('waffle',), "1f9c7"),
+    (('granizado', 'paleta'), "1f367"),
+    (('sundae', 'copa', 'helado artesanal'), "1f368"),
+    (('te helado',), "1f9cb"),
+    (('helado de frutilla',), "1f353"),
+    (('menta',), "1f33f"),
+    (('helado de manjar',), "1f36f"),
+    (('helado de pina',), "1f34d"),
+    (('frambuesa',), "1f352"),
+    (('chocolate amargo',), "1f36b"),
+    (('helado',), "1f366"),
+    (('cafe', 'capuchino', 'chocolate caliente', 'taza'), "2615"),
+    (('infusion',), "1fad6"),
+    (('limonada',), "1f34b"),
+    (('jugo de frutilla',), "1f353"),
+    (('batido',), "1f34c"),
+    (('smoothie',), "1f96d"),
+    (('jugo',), "1f9c3"),
+    (('agua con gas',), "1fae7"),
+    (('agua',), "1f4a7"),
+    (('lata',), "1f96b"),
+    (('1,5',), "1f37e"),
+    (('bebida',), "1f964"),
+    (('mochila',), "1f392"),
+    (('jirafa',), "1f992"),
+    (('leon',), "1f981"),
+    (('elefante',), "1f418"),
+    (('cebra',), "1f993"),
+    (('mono',), "1f412"),
+    (('tigre',), "1f405"),
+    (('hipopotamo',), "1f99b"),
+    (('rinoceronte',), "1f98f"),
+    (('llavero',), "1f511"),
+    (('gorro',), "1f452"),
+    (('gorra',), "1f9e2"),
+    (('polera',), "1f455"),
+    (('iman',), "1f9f2"),
+    (('lapiz',), "270f"),
+    (('botella',), "1f9f4"),
+    (('binocular',), "1f52d"),
+    (('colorear', 'libro'), "1f58d"),
+    (('postal',), "1f5bc"),
+    (('set de animales', 'peluche'), "1f9f8"),
+    (('pulsera',), "1f4ff"),
+    (('kart',), "1f3ce"),
+    (('tirolesa', 'canopy'), "1fa82"),
+    (('safari', 'camion'), "1f699"),
+]
+EMOJIS_CATEGORIA = {
+    "helado": "1f366",
+    "bebida": "1f964",
+    "jugo": "1f9c3",
+    "snack": "1f36a",
+    "recuerdo": "1f9f8",
+    "juego": "1f39f",
+    "postre": "1f370",
+    "hamburgues": "1f354",
+    "pizza": "1f355",
+    "ensalada": "1f957",
+    "completo": "1f32d",
+    "plato": "1f372",
+    "infantil": "1f357",
+}
+
+
+def _emoji_producto(producto):
+    nombre = " " + _normalizar(producto.nombre) + " "
+    for palabras, codigo in EMOJIS:
+        if any(p in nombre for p in palabras):
+            return codigo
+    categoria = _normalizar(getattr(producto.categoria, "nombre", ""))
+    for parte, codigo in EMOJIS_CATEGORIA.items():
+        if parte in categoria:
+            return codigo
+    return None
+
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 def _clave_producto(producto):
     nombre = _normalizar(producto.nombre) + " "
     for palabras, clave in PALABRAS:
@@ -184,6 +302,15 @@ def _clave_producto(producto):
 
 @register.simple_tag
 def ilustracion(producto):
+<<<<<<< HEAD
+=======
+    codigo = _emoji_producto(producto)
+    if codigo:
+        return format_html(
+            '<img src="{}" class="ilustracion" alt="" loading="lazy">',
+            static(f"img/productos/{codigo}.svg"),
+        )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     trazo = ILUSTRACIONES[_clave_producto(producto)]
     return mark_safe(
         '<svg viewBox="0 0 64 64" class="ilustracion" aria-hidden="true">'

@@ -4,6 +4,7 @@
 
 {% block contenido %}
 <div class="row justify-content-center">
+<<<<<<< HEAD
     <div class="col-12 col-lg-7">
         <div class="tarjeta p-4">
             <h1 class="h4 mb-3">Cerrar jornada de ventas</h1>
@@ -35,3 +36,92 @@
     </div>
 </div>
 {% endblock %}
+=======
+    <div class="col-12 col-xl-9">
+        <div class="tarjeta p-4">
+            <h1 class="h4 mb-3">
+                Cerrar jornada del {{ jornada.fecha|date:"d-m-Y" }}
+            </h1>
+
+            {% if es_anterior %}
+                <div class="alert alert-warning">
+                    Esta jornada quedó abierta desde un día anterior. Al cerrarla, sus
+                    pedidos pendientes se anulan con el motivo indicado y las cajas que
+                    quedaron abiertas se cierran con el efectivo que cuentes. Las mesas
+                    en uso hoy no se modifican.
+                </div>
+
+                <form method="post" class="cierre-pendiente">
+                    {% csrf_token %}
+
+                    <h2 class="h6 mt-3">Pedidos pendientes ({{ pedidos_pendientes|length }})</h2>
+                    {% if pedidos_pendientes %}
+                        <table class="table table-sm">
+                            <thead><tr><th>Pedido</th><th>Mesa</th><th class="text-end">Total</th></tr></thead>
+                            <tbody>
+                            {% for v in pedidos_pendientes %}
+                                <tr>
+                                    <td>{{ v.codigo }}</td>
+                                    <td>{{ v.mesa.codigo|default:"—" }}</td>
+                                    <td class="text-end">{{ v.total|pesos }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        <label class="form-label" for="motivo">Motivo de la anulación</label>
+                        <input type="text" class="form-control form-control-lg mb-3" id="motivo"
+                               name="motivo" value="{{ motivo }}" required minlength="5">
+                    {% else %}
+                        <p class="text-muted">No hay pedidos pendientes.</p>
+                    {% endif %}
+
+                    <h2 class="h6 mt-3">Cajas abiertas ({{ cajas_pendientes|length }})</h2>
+                    {% if cajas_pendientes %}
+                        {% include "ventas/_cajas_por_cerrar.html" %}
+                    {% else %}
+                        <p class="text-muted">No quedan cajas abiertas.</p>
+                    {% endif %}
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-danger btn-lg">Cerrar jornada</button>
+                        <a href="{% url 'inicio' %}" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+                    </div>
+                </form>
+            {% else %}
+                <p>
+                    <strong>Jornada:</strong>
+                    {{ jornada.fecha|date:"d-m-Y" }} ·
+                    abierta a las {{ jornada.fecha_apertura|date:"H:i" }}
+                </p>
+
+                <div class="alert alert-warning">
+                    Antes de cerrar la jornada, todos los cajeros deben haber
+                    cerrado su caja y no deben quedar pedidos de mesa sin cobrar.
+                </div>
+
+                <form method="post" class="cierre-pendiente">
+                    {% csrf_token %}
+                    {% if cajas_pendientes %}
+                        <h2 class="h6 mt-3">Cajas de usuarios desactivados ({{ cajas_pendientes|length }})</h2>
+                        <p class="small text-muted">
+                            Estos cajeros ya no pueden entrar al sistema. Cuenta el efectivo de su
+                            caja para cerrarla; la diferencia queda en el reporte de control.
+                        </p>
+                        {% include "ventas/_cajas_por_cerrar.html" %}
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            Cerrar jornada
+                        </button>
+                        <a href="{% url 'inicio' %}"
+                           class="btn btn-outline-secondary btn-lg">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

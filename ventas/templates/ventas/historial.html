@@ -5,6 +5,7 @@
 {% block contenido %}
 <h1 class="h4 mb-3">Historial de acciones</h1>
 
+<<<<<<< HEAD
 <form method="get" class="tarjeta p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-4">
@@ -28,6 +29,8 @@
     </div>
 </form>
 
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 <div class="tarjeta p-3">
     <div class="table-responsive">
         <table class="table table-sm align-middle mb-0">
@@ -42,7 +45,11 @@
             <tbody>
                 {% for accion in acciones %}
                 <tr>
+<<<<<<< HEAD
                     <td class="text-nowrap">{{ accion.fecha|date:"d-m-Y H:i:s" }}</td>
+=======
+                    <td>{{ accion.fecha|date:"d-m-Y H:i:s" }}</td>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     <td>{{ accion.usuario.username }}</td>
                     <td>{{ accion.accion }}</td>
                     <td class="small">{{ accion.detalle }}</td>
@@ -50,12 +57,22 @@
                 {% empty %}
                 <tr>
                     <td colspan="4" class="text-muted">
+<<<<<<< HEAD
                         No hay acciones registradas para el filtro indicado.
+=======
+                        No hay acciones registradas.
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+<<<<<<< HEAD
 </div>
 {% endblock %}
+=======
+    {% include "ventas/_paginacion.html" with pagina=acciones %}
+</div>
+{% endblock %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

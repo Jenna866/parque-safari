@@ -7,6 +7,7 @@ urlpatterns = [
     # Inicio
     # ---------------------------------------------------------------
     path("", views.inicio, name="inicio"),
+<<<<<<< HEAD
     path("health/", views.health_check, name="health_check"),
     # ---------------------------------------------------------------
     # Perfil y contraseña (HU-02)
@@ -17,12 +18,22 @@ urlpatterns = [
         views.cambiar_contrasena,
         name="cambiar_contrasena",
     ),
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     # ---------------------------------------------------------------
     # Jornada y caja
     # ---------------------------------------------------------------
     path("abrir-caja/", views.abrir_caja, name="abrir_caja"),
     path("cerrar-caja/", views.cerrar_caja, name="cerrar_caja"),
     path(
+<<<<<<< HEAD
+=======
+        "jornada/avisar/",
+        views.avisar_jornada_pendiente,
+        name="avisar_jornada_pendiente",
+    ),
+    path(
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         "cerrar-caja/<int:cierre_id>/comprobante/",
         views.comprobante_cierre,
         name="comprobante_cierre",
@@ -62,6 +73,14 @@ urlpatterns = [
     # ---------------------------------------------------------------
     path("tickets/", views.tickets, name="tickets"),
     path(
+<<<<<<< HEAD
+=======
+        "tickets/<int:ticket_id>/listo/",
+        views.marcar_listo,
+        name="marcar_listo",
+    ),
+    path(
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         "tickets/<int:ticket_id>/entregar/",
         views.entregar_ticket,
         name="entregar_ticket",
@@ -84,11 +103,14 @@ urlpatterns = [
     # Reportes y auditoría
     # ---------------------------------------------------------------
     path("reportes/", views.reportes, name="reportes"),
+<<<<<<< HEAD
     path(
         "reportes/exportar-csv/",
         views.exportar_reporte_csv,
         name="exportar_reporte_csv",
     ),
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     path("historial/", views.historial, name="historial"),
     # ---------------------------------------------------------------
     # Mantenedor: categorías
@@ -272,4 +294,8 @@ urlpatterns = [
     path("gestion/comentarios/<int:comentario_id>/desactivar/", views.desactivar_comentario, name="desactivar_comentario"),
     path("gestion/impresoras/<int:impresora_id>/editar/", views.editar_impresora, name="editar_impresora"),
     path("gestion/impresoras/<int:impresora_id>/desactivar/", views.desactivar_impresora, name="desactivar_impresora"),
+<<<<<<< HEAD
 ]
+=======
+]
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

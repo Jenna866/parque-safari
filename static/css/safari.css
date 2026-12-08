@@ -2414,6 +2414,48 @@ h1, h2, h3, h4, h5, h6, p { margin-top: 0; }
 
 /* Venta: carrito */
 .panel-carrito { position: sticky; top: 112px; }
+<<<<<<< HEAD
+=======
+/* En pantallas anchas el detalle queda fijo a la derecha: si es más alto que
+   la ventana, se desplaza por dentro y el botón de confirmar queda siempre
+   visible abajo. */
+@media (min-width: 1200px) {
+  .panel-carrito {
+    max-height: calc(100vh - 128px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 0;
+  }
+  .checkout-fijo {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -4px;
+    padding: 10px 4px 16px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 30%);
+  }
+}
+/* En pantallas angostas el detalle queda abajo: una barra fija lleva a él. */
+.barra-pedido {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--jungle-800);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.barra-pedido:hover { color: #fff; }
+.barra-pedido.is-visible { display: flex; }
+@media (min-width: 1200px) { .barra-pedido.is-visible { display: none; } }
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 .linea-carrito { border-bottom: 1px solid var(--line); padding: 12px 0; }
 .total-venta { font-size: 32px; font-weight: 800; color: var(--jungle-950); letter-spacing: -0.04em; }
 .product-card { width: 100%; padding: 0; color: var(--ink); }
@@ -2495,3 +2537,96 @@ h1, h2, h3, h4, h5, h6, p { margin-top: 0; }
 }
 .chip-comentario:hover { border-color: var(--jungle-800); color: var(--jungle-800); }
 .chip-comentario.is-active { background: var(--jungle-800); border-color: var(--jungle-800); color: white; }
+<<<<<<< HEAD
+=======
+
+/* Tickets en dos pasos: en preparación -> listo -> entregado */
+.ticket-summary { justify-content: flex-start; gap: 22px; }
+.ticket-card.is-ready { border-top-color: var(--lion-500); background: #fffdf7; }
+.ticket-card__head .text-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ticket-state {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--leaf-100);
+  color: var(--jungle-800);
+  font-size: 11px !important;
+  font-weight: 750;
+}
+.ticket-state--listo { background: var(--lion-100); color: #77581f; }
+.ticket-wait-note { color: var(--muted); font-size: 12px; font-style: italic; text-align: right; }
+
+/* Filtro de fechas de reportes */
+.report-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 18px 22px;
+}
+.report-filter label { display: flex; flex-direction: column; gap: 6px; }
+.report-filter label span { color: #44534c; font-size: 13px; font-weight: 700; }
+.report-filter input,
+.report-filter select {
+  height: 48px;
+  min-width: 190px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  font: inherit;
+}
+.report-filter__actions { display: flex; gap: 10px; margin-left: auto; }
+.fila-alerta td { background: var(--danger-soft) !important; }
+
+/* El nombre del usuario lleva a "Cambiar mi contraseña" */
+a.user-pill { color: inherit; text-decoration: none; }
+a.user-pill:hover { border-color: var(--lion-500); }
+
+/* Aviso de jornada anterior sin cerrar */
+.aviso-jornada { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.aviso-jornada .button { white-space: nowrap; }
+.cierre-pendiente th, .cierre-pendiente td { vertical-align: middle; }
+.cierre-pendiente td input { max-width: 170px; }
+.cierre-pendiente #motivo { max-width: 520px; }
+
+/* Paginación de los mantenedores */
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.paginacion__paginas,
+.paginacion__filas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.paginacion__filas > span:first-child { margin-right: 4px; }
+.paginacion__boton {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--jungle-800);
+  font-weight: 600;
+  text-decoration: none;
+}
+.paginacion__boton:hover { border-color: var(--jungle-700); color: var(--jungle-700); }
+.paginacion__boton.is-active {
+  background: var(--jungle-800);
+  border-color: var(--jungle-800);
+  color: #fff;
+}
+.paginacion__boton.is-disabled { opacity: 0.4; }
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

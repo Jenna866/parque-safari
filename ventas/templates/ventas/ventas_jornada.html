@@ -19,6 +19,7 @@
     </a>
 </div>
 
+<<<<<<< HEAD
 <form method="get" class="tarjeta p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-4">
@@ -43,6 +44,28 @@
         </div>
     </div>
 </form>
+=======
+<div class="tarjeta p-3 mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        {% for valor, nombre, cantidad in botones_estado %}
+            <a href="?{% if valor %}estado={{ valor }}{% endif %}{% if folio_filtro %}{% if valor %}&amp;{% endif %}q={{ folio_filtro|urlencode }}{% endif %}"
+               class="btn {% if estado_filtro == valor %}btn-safari{% else %}btn-outline-secondary{% endif %}"
+               {% if estado_filtro == valor %}aria-current="true"{% endif %}>
+                {{ nombre }} <span class="badge {% if estado_filtro == valor %}bg-light text-dark{% else %}bg-secondary{% endif %} ms-1">{{ cantidad }}</span>
+            </a>
+        {% endfor %}
+        <form method="get" class="ms-md-auto d-flex gap-2" role="search">
+            {% if estado_filtro %}<input type="hidden" name="estado" value="{{ estado_filtro }}">{% endif %}
+            <label for="filtro-q" class="visually-hidden">Buscar por folio</label>
+            <input type="search" id="filtro-q" name="q" value="{{ folio_filtro }}"
+                   class="form-control" placeholder="Buscar folio y Enter">
+            {% if folio_filtro %}
+                <a href="?{% if estado_filtro %}estado={{ estado_filtro }}{% endif %}" class="btn btn-outline-secondary">Limpiar</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 <div class="tarjeta p-3">
     <div class="table-responsive">
@@ -85,8 +108,13 @@
                             <span class="badge bg-danger">Anulada</span>
                         {% endif %}
                     </td>
+<<<<<<< HEAD
                     <td class="text-end text-nowrap">
                         {% if venta.estado == "abierta" and es_admin or venta.estado == "abierta" and es_cajero %}
+=======
+                    <td class="text-end">
+                        {% if venta.estado == "abierta" %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                             <a href="{% url 'cobrar_venta' venta.id %}"
                                class="btn btn-sm btn-safari">Cobrar</a>
                         {% else %}
@@ -106,7 +134,11 @@
                 {% empty %}
                 <tr>
                     <td colspan="10" class="text-muted">
+<<<<<<< HEAD
                         No hay ventas registradas para los criterios seleccionados.
+=======
+                        {% if estado_filtro or folio_filtro %}No hay ventas que coincidan con el filtro.{% else %}No hay ventas registradas en esta jornada.{% endif %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     </td>
                 </tr>
                 {% endfor %}
@@ -114,4 +146,8 @@
         </table>
     </div>
 </div>
+<<<<<<< HEAD
 {% endblock %}
+=======
+{% endblock %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

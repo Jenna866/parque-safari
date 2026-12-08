@@ -10,10 +10,20 @@
     <div class="page-head">
         <div>
             <span class="section-tag">{% if punto %}{{ punto.nombre }}{% else %}Punto de venta{% endif %}</span>
+<<<<<<< HEAD
             <h2>{% if solo_mesero %}Nuevo pedido en mesa{% else %}Nueva venta{% endif %}</h2>
             <p>{% if solo_mesero %}Toca los productos, elige la mesa y envía el pedido a cocina y barra. El cobro lo hace caja al final.{% else %}Toca los productos para agregarlos al pedido.{% endif %}</p>
         </div>
         <div class="page-head__actions">
+=======
+            <h2>{% if pedido_base %}Agregar al pedido {{ pedido_base.codigo }} · Mesa {{ pedido_base.mesa.codigo }}{% elif solo_mesero %}Nuevo pedido en mesa{% else %}Nueva venta{% endif %}</h2>
+            <p>{% if pedido_base %}Toca los productos que pidieron ahora. A cocina y barra solo llega lo nuevo.{% elif solo_mesero %}Toca los productos, elige la mesa y envía el pedido a cocina y barra. El cobro lo hace caja al final.{% else %}Toca los productos para agregarlos al pedido.{% endif %}</p>
+        </div>
+        <div class="page-head__actions">
+            {% if pedido_base %}
+            <a href="{% url 'mesas' %}" class="button button--secondary">Volver a Mesas</a>
+            {% else %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             <div class="segmented" aria-label="Punto de venta">
                 {% for p in puntos %}
                     <a href="{% url 'nueva_venta' %}?punto={{ p.id }}"
@@ -22,9 +32,21 @@
                     <span class="text-muted px-3">No hay puntos de venta activos.</span>
                 {% endfor %}
             </div>
+<<<<<<< HEAD
         </div>
     </div>
 
+=======
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="#panel-carrito" class="barra-pedido d-xl-none" id="barra-pedido">
+        <span class="js-unidades-pedido">0 productos</span>
+        <strong>Ver pedido · <span class="js-total-pedido">$0</span></strong>
+    </a>
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     <form method="post" id="form-venta" novalidate>
         {% csrf_token %}
         <input type="hidden" name="punto_venta"
@@ -82,7 +104,11 @@
 
             <!-- ------------------- Carrito ------------------- -->
             <div class="col-12 col-xl-4">
+<<<<<<< HEAD
                 <div class="panel panel-carrito">
+=======
+                <div class="panel panel-carrito" id="panel-carrito">
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     <div class="panel__head">
                         <div>
                             <span>Pedido actual</span>
@@ -112,16 +138,45 @@
 
                     <hr>
 
+<<<<<<< HEAD
+=======
+                    {% if pedido_base %}
+                        <input type="hidden" name="tipo" value="mesa">
+                        <input type="hidden" name="agregar_a" value="{{ pedido_base.id }}">
+                        <div class="alert alert-info small mb-2">
+                            Cuenta actual de la mesa {{ pedido_base.mesa.codigo }}:
+                            <strong>{{ pedido_base.total|pesos }}</strong>.
+                            Lo que elijas se suma a esa cuenta y se cobra al final.
+                        </div>
+                    {% else %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     {% if solo_mesero %}
                         <input type="hidden" name="tipo" value="mesa">
                         <div class="mb-2" id="bloque-mesa">
                             <label for="mesa" class="form-label">Mesa</label>
+<<<<<<< HEAD
                             <select name="mesa" id="mesa" class="form-select">
                                 <option value="">Selecciona una mesa disponible</option>
                                 {% for m in mesas %}
                                     <option value="{{ m.id }}">Mesa {{ m.codigo }}</option>
                                 {% endfor %}
                             </select>
+=======
+<div class="input-group">
+                                <input type="text" name="mesa" id="mesa" class="form-control text-uppercase"
+                                       list="lista-mesas" maxlength="7" autocomplete="off"
+                                       placeholder="Ej. A5"
+                                       value="{{ mesa_inicial|default:'' }}">
+                                <button type="button" class="btn btn-outline-secondary" id="mesa-auto"
+                                        {% if not mesas %}disabled{% endif %}>Primera libre</button>
+                            </div>
+                            <datalist id="lista-mesas">
+                                {% for m in mesas %}<option value="{{ m.codigo }}">Mesa {{ m.codigo }} · libre</option>{% endfor %}
+                            </datalist>
+                            <p class="small mt-1 mb-0 {% if mesas %}text-muted{% else %}text-danger{% endif %}">
+                                {% if mesas %}Libres: {% for m in mesas %}{{ m.codigo }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}No hay mesas libres en este momento.{% endif %}
+                            </p>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                             <p class="text-muted small mt-1 mb-0">
                                 El pedido queda por cobrar y la mesa ocupada.
                             </p>
@@ -131,12 +186,20 @@
                         <label class="form-label fw-bold">Tipo de venta</label>
                         <div class="d-flex gap-2">
                             <input type="radio" class="btn-check" name="tipo"
+<<<<<<< HEAD
                                    id="tipo-rapida" value="rapida" checked>
+=======
+                                   id="tipo-rapida" value="rapida" {% if tipo_inicial != "mesa" %}checked{% endif %}>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                             <label class="btn btn-outline-secondary w-50"
                                    for="tipo-rapida">Venta rápida</label>
 
                             <input type="radio" class="btn-check" name="tipo"
+<<<<<<< HEAD
                                    id="tipo-mesa" value="mesa">
+=======
+                                   id="tipo-mesa" value="mesa" {% if tipo_inicial == "mesa" %}checked{% endif %}>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                             <label class="btn btn-outline-secondary w-50"
                                    for="tipo-mesa">En mesa</label>
                         </div>
@@ -144,6 +207,7 @@
 
                     <div class="mb-2 d-none" id="bloque-mesa">
                         <label for="mesa" class="form-label">Mesa</label>
+<<<<<<< HEAD
                         <select name="mesa" id="mesa" class="form-select">
                             <option value="">Selecciona una mesa disponible</option>
                             {% for m in mesas %}
@@ -152,6 +216,22 @@
                                 </option>
                             {% endfor %}
                         </select>
+=======
+<div class="input-group">
+                                <input type="text" name="mesa" id="mesa" class="form-control text-uppercase"
+                                       list="lista-mesas" maxlength="7" autocomplete="off"
+                                       placeholder="Ej. A5"
+                                       value="{{ mesa_inicial|default:'' }}">
+                                <button type="button" class="btn btn-outline-secondary" id="mesa-auto"
+                                        {% if not mesas %}disabled{% endif %}>Primera libre</button>
+                            </div>
+                            <datalist id="lista-mesas">
+                                {% for m in mesas %}<option value="{{ m.codigo }}">Mesa {{ m.codigo }} · libre</option>{% endfor %}
+                            </datalist>
+                            <p class="small mt-1 mb-0 {% if mesas %}text-muted{% else %}text-danger{% endif %}">
+                                {% if mesas %}Libres: {% for m in mesas %}{{ m.codigo }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}No hay mesas libres en este momento.{% endif %}
+                            </p>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                         <p class="text-muted small mt-1 mb-0">
                             El pedido queda por cobrar y la mesa ocupada.
                             El cobro se hace al terminar, desde Mesas.
@@ -222,6 +302,10 @@
                     </div>
 
                     </div>
+<<<<<<< HEAD
+=======
+                    {% endif %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
                     <div class="mb-3">
                         <label for="observacion" class="form-label">
@@ -232,9 +316,18 @@
                                placeholder="Opcional">
                     </div>
 
+<<<<<<< HEAD
                     <button type="submit" class="button checkout w-100">
                         <span>{% if solo_mesero %}Enviar pedido{% else %}Confirmar venta{% endif %}</span><span>→</span>
                     </button>
+=======
+                    <div class="checkout-fijo">
+                        <button type="submit" class="button checkout w-100">
+                            <span>{% if pedido_base %}Agregar a la cuenta{% elif solo_mesero %}Enviar pedido{% else %}Confirmar venta{% endif %}</span>
+                            <span><span class="js-total-pedido">$0</span> →</span>
+                        </button>
+                    </div>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
                     {% if not puede_cambiar_precio %}
                         <p class="text-muted small mt-2 mb-0">
@@ -251,7 +344,12 @@
 
 {% block scripts %}
 {{ comentarios_por_producto|json_script:"comentarios-producto" }}
+<<<<<<< HEAD
 <script src="{% static 'js/pos.js' %}"></script>
+=======
+{{ carrito_inicial|default:"[]"|json_script:"carrito-inicial" }}
+<script src="{% static 'js/pos.js' %}?v=5"></script>
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 <script>
     // Venta rápida o en mesa: la mesa solo se elige cuando es "En mesa",
     // y en ese caso el pago se hace después, desde Mesas.
@@ -270,11 +368,30 @@
         }
         rapida.addEventListener("change", ajustar);
         enMesa.addEventListener("change", ajustar);
+<<<<<<< HEAD
         selectMesa.addEventListener("change", function () {
+=======
+        selectMesa.addEventListener("input", function () {
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             if (selectMesa.value) { enMesa.checked = true; ajustar(); }
         });
         ajustar();
     })();
+<<<<<<< HEAD
+=======
+    // «Primera libre»: pone la primera mesa disponible de la lista.
+    (function () {
+        var boton = document.getElementById("mesa-auto");
+        var campo = document.getElementById("mesa");
+        var primera = document.querySelector("#lista-mesas option");
+        if (!boton || !campo || !primera) { return; }
+        boton.addEventListener("click", function () {
+            campo.value = primera.value;
+            campo.dispatchEvent(new Event("input"));
+            campo.focus();
+        });
+    })();
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 </script>
 <script>
     // Búsqueda y filtro por categoría (solo visual).

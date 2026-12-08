@@ -1,11 +1,17 @@
+<<<<<<< HEAD
 import csv
 import json
 import logging
 import re
+=======
+import json
+import logging
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from datetime import date
 from datetime import timedelta
 
 from django.contrib import messages
+<<<<<<< HEAD
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
@@ -20,6 +26,21 @@ from django.db.models import Q
 from django.db.models import Sum
 from django.http import HttpResponse
 from django.http import JsonResponse
+=======
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.views import PasswordChangeView
+from django.urls import reverse_lazy
+from django.contrib.auth.models import Group
+from django.contrib.auth.models import User
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count
+from django.db.models import F
+from django.db.models import Q
+from django.db.models import Sum
+from django.db.models.functions import TruncDate
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
@@ -27,7 +48,10 @@ from django.utils import timezone
 
 from .decorators import requiere_cualquier_grupo
 from .decorators import requiere_grupo
+<<<<<<< HEAD
 from .forms import CambioContrasenaSeguroForm
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from .forms import CategoriaForm
 from .forms import CierreCajaForm
 from .forms import ClienteInternoForm
@@ -53,6 +77,10 @@ from .models import HistorialAccion
 from .models import Jornada
 from .models import MenuProducto
 from .models import Mesa
+<<<<<<< HEAD
+=======
+from .models import OcupacionMesa
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from .models import MovimientoCaja
 from .models import Pago
 from .models import PerfilUsuario
@@ -61,7 +89,10 @@ from .models import PuntoImpresion
 from .models import PuntoVenta
 from .models import Ticket
 from .models import Venta
+<<<<<<< HEAD
 from .nosql_audit import registrar_evento_nosql
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 registro = logging.getLogger("ventas")
 
@@ -85,6 +116,7 @@ def _solo_mesero(usuario):
     return "Mesero" in grupos and not grupos & {"Administrador", "Cajero"}
 
 
+<<<<<<< HEAD
 def _historial(usuario, accion, detalle="", metadata=None):
     HistorialAccion.registrar(usuario, accion, detalle)
     registrar_evento_nosql(usuario, accion, detalle, metadata=metadata)
@@ -113,6 +145,23 @@ def _sanitizar_csv(valor):
     if texto and texto[0] in ("=", "+", "-", "@", "\t", "\r"):
         return "'" + texto
     return texto
+=======
+def _historial(usuario, accion, detalle=""):
+    HistorialAccion.registrar(usuario, accion, detalle)
+
+
+def _es_de_jornada_anterior(venta):
+    return venta.jornada.fecha < timezone.localdate()
+
+
+def _aviso_pedido_anterior(venta):
+    return (
+        f"El pedido {venta.codigo} es de la jornada del "
+        f"{venta.jornada.fecha:%d-%m-%Y}, que no se cerró. Un pedido de un día "
+        "anterior no se cobra en la caja de hoy: el administrador lo anula al "
+        "cerrar esa jornada."
+    )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 
 def _contexto_caja(request):
@@ -147,6 +196,7 @@ def _ticket_para(tipo, punto_venta):
     )
 
 
+<<<<<<< HEAD
 def _generar_tickets(venta):
     """Genera tickets de cocina, barra y comprobante de cliente."""
     tipos = []
@@ -166,6 +216,38 @@ def _generar_tickets(venta):
                     tipo,
                     venta.punto_venta,
                 ),
+=======
+def _generar_tickets(venta, detalles=None, con_cliente=True):
+    """Genera tickets de cocina, barra y comprobante de cliente.
+
+    Con «detalles» solo se consideran esas líneas (productos agregados a
+    un pedido abierto): así cocina recibe solo lo nuevo.
+    """
+    if detalles is None:
+        detalles = list(venta.detalles.select_related("producto"))
+    cocina = [d for d in detalles if d.producto.tipo == "elaboracion"]
+    barra = [d for d in detalles if d.producto.tipo == "terminado"]
+
+    creados = []
+    for tipo, lineas in (("cocina", cocina), ("barra", barra)):
+        if not lineas:
+            continue
+        ticket = Ticket.objects.create(
+            venta=venta,
+            tipo=tipo,
+            punto_impresion=_ticket_para(tipo, venta.punto_venta),
+        )
+        DetalleVenta.objects.filter(
+            id__in=[d.id for d in lineas]
+        ).update(ticket=ticket)
+        creados.append(ticket)
+    if con_cliente:
+        creados.append(
+            Ticket.objects.create(
+                venta=venta,
+                tipo="cliente",
+                punto_impresion=_ticket_para("cliente", venta.punto_venta),
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             )
         )
     return creados
@@ -176,6 +258,7 @@ def _generar_tickets(venta):
 # ===================================================================
 
 
+<<<<<<< HEAD
 def health_check(request):
     """Endpoint de monitoreo y salud del servicio (Criterio 3.1.4)."""
     try:
@@ -258,6 +341,8 @@ def cambiar_contrasena(request):
     )
 
 
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 @login_required
 def inicio(request):
     jornada = Jornada.activa()
@@ -303,6 +388,45 @@ def inicio(request):
 
 
 # ===================================================================
+<<<<<<< HEAD
+=======
+# CUENTA DE USUARIO (REQ-02)
+# ===================================================================
+
+
+class CambioContrasenaForm(PasswordChangeForm):
+    """Formulario de Django con el estilo de los demás formularios."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Contraseña actual"
+        self.fields["new_password1"].label = "Contraseña nueva"
+        self.fields["new_password2"].label = "Repite la contraseña nueva"
+        for campo in self.fields.values():
+            campo.widget.attrs["class"] = "form-control form-control-lg"
+
+
+class CambiarContrasenaView(PasswordChangeView):
+    """Cada usuario cambia su propia contraseña y queda en el historial."""
+
+    form_class = CambioContrasenaForm
+    template_name = "ventas/formulario.html"
+    success_url = reverse_lazy("inicio")
+    extra_context = {
+        "titulo": "Cambiar mi contraseña",
+        "boton": "Cambiar contraseña",
+        "volver_url": "inicio",
+    }
+
+    def form_valid(self, form):
+        respuesta = super().form_valid(form)
+        _historial(self.request.user, "Cambio de contraseña")
+        messages.success(self.request, "Tu contraseña se cambió correctamente.")
+        return respuesta
+
+
+# ===================================================================
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 # JORNADA Y CAJA
 # ===================================================================
 
@@ -316,6 +440,43 @@ def abrir_caja(request):
         messages.info(request, "Tu caja ya está abierta.")
         return redirect("inicio")
 
+<<<<<<< HEAD
+=======
+    # No se abre un día nuevo mientras el anterior siga abierto: primero se
+    # resuelven sus pedidos y cajas, y el administrador cierra esa jornada.
+    pendiente = Jornada.pendiente_anterior()
+    if pendiente:
+        messages.error(
+            request,
+            f"La jornada del {pendiente.fecha:%d-%m-%Y} no se cerró. Avisa al "
+            "administrador con el botón «Avisar al administrador»; cuando él la "
+            "cierre, podrás abrir tu caja.",
+        )
+        return redirect("inicio")
+
+    # La jornada de hoy ya fue cerrada por el administrador: no se abren cajas.
+    if Jornada.objects.filter(
+        fecha=timezone.localdate(), abierta=False
+    ).exists():
+        messages.error(
+            request,
+            "La jornada de hoy ya fue cerrada por el administrador. "
+            "No se pueden abrir cajas hasta mañana.",
+        )
+        return redirect("inicio")
+
+    # Una caja por persona al día: si ya la cerró hoy, no abre otra.
+    if jornada and Caja.objects.filter(
+        usuario=request.user, jornada=jornada, abierta=False
+    ).exists():
+        messages.error(
+            request,
+            "Ya cerraste tu caja hoy. Solo se abre una caja por persona al "
+            "día; si hace falta seguir vendiendo, habla con el administrador.",
+        )
+        return redirect("inicio")
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     if request.method == "POST":
         monto_texto = request.POST.get("monto_inicial", "").strip()
 
@@ -356,6 +517,7 @@ def abrir_caja(request):
 
         with transaction.atomic():
             if jornada is None:
+<<<<<<< HEAD
                 if Jornada.objects.filter(
                     fecha=timezone.localdate(),
                     abierta=False,
@@ -366,6 +528,8 @@ def abrir_caja(request):
                         "abrir una nueva caja en la misma fecha.",
                     )
                     return redirect("inicio")
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                 jornada = Jornada.objects.create(
                     fecha=timezone.localdate(),
                     usuario_apertura=request.user,
@@ -403,10 +567,19 @@ def abrir_caja(request):
 
 @requiere_cualquier_grupo("Administrador", "Cajero")
 def cerrar_caja(request):
+<<<<<<< HEAD
     jornada, caja = _contexto_caja(request)
 
     if caja is None:
         return redirect("abrir_caja")
+=======
+    # Primero la caja que quedó abierta en un día anterior, si existe.
+    caja = Caja.pendiente_de(request.user) or Caja.activa_de(request.user)
+    if caja is None:
+        _contexto_caja(request)
+        return redirect("abrir_caja")
+    jornada = caja.jornada
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     esperado = caja.efectivo_esperado()
 
@@ -447,6 +620,7 @@ def cerrar_caja(request):
                     ),
                 )
 
+<<<<<<< HEAD
             if _es_admin(request.user):
                 messages.success(
                     request,
@@ -459,6 +633,13 @@ def cerrar_caja(request):
                     "Caja cerrada correctamente. "
                     f"Monto contado registrado: {pesos(cierre.monto_contado)}.",
                 )
+=======
+            messages.success(
+                request,
+                "Caja cerrada. Diferencia de cuadratura: "
+                f"{pesos(cierre.diferencia)}.",
+            )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             if pendientes:
                 messages.warning(
                     request,
@@ -493,6 +674,7 @@ def cerrar_caja(request):
 
 @requiere_cualquier_grupo("Administrador", "Cajero")
 def comprobante_cierre(request, cierre_id):
+<<<<<<< HEAD
     cierre = get_object_or_404(
         CierreCaja.objects.select_related(
             "caja",
@@ -517,6 +699,13 @@ def comprobante_cierre(request, cierre_id):
             "cierre": cierre,
             "cierre_ciego": not _es_admin(request.user),
         },
+=======
+    cierre = get_object_or_404(CierreCaja, id=cierre_id)
+    return render(
+        request,
+        "ventas/caja_comprobante.html",
+        {"cierre": cierre},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -564,14 +753,137 @@ def movimiento_caja(request):
     )
 
 
+<<<<<<< HEAD
 @requiere_grupo("Administrador")
 def cerrar_jornada(request):
     jornada = Jornada.activa()
+=======
+AVISO_JORNADA = "Aviso de jornada sin cerrar"
+
+
+@login_required
+def avisar_jornada_pendiente(request):
+    """Cualquier usuario avisa al administrador que una jornada quedó abierta."""
+    if request.method != "POST":
+        return redirect("inicio")
+    pendiente = Jornada.pendiente_anterior()
+    if pendiente:
+        _historial(request.user, AVISO_JORNADA, f"Jornada {pendiente.fecha:%d-%m-%Y}")
+        messages.success(
+            request,
+            "Aviso enviado. El administrador lo verá al ingresar y cerrará la jornada.",
+        )
+    return redirect("inicio")
+
+
+def _parsear_monto(texto):
+    texto = (texto or "").replace(".", "").replace("$", "").strip()
+    if not texto.isdigit() or len(texto) > 9:
+        return None
+    return int(texto)
+
+
+@requiere_grupo("Administrador")
+def cerrar_jornada(request):
+    # Si quedó una jornada de un día anterior abierta, se cierra esa primero.
+    jornada = Jornada.pendiente_anterior() or Jornada.activa()
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     if jornada is None:
         messages.info(request, "No hay una jornada abierta.")
         return redirect("inicio")
 
+<<<<<<< HEAD
+=======
+    es_anterior = jornada.fecha < timezone.localdate()
+    # Cajas que cierra el administrador con el efectivo que él cuenta:
+    # en una jornada anterior, todas las que quedaron abiertas; en la de hoy,
+    # solo las de usuarios desactivados (ellos ya no pueden entrar a cerrarla).
+    cajas_abiertas_qs = jornada.cajas.filter(abierta=True).select_related("usuario")
+    if not es_anterior:
+        cajas_abiertas_qs = cajas_abiertas_qs.filter(usuario__is_active=False)
+    cajas_pendientes = list(cajas_abiertas_qs)
+    # Datos para que el administrador sepa cuánto debería haber en cada caja.
+    for caja in cajas_pendientes:
+        caja.efectivo_ventas = caja.total_efectivo()
+        caja.ventas_efectivo = caja.ventas.filter(
+            estado="pagada", medio_pago="efectivo"
+        ).count()
+        caja.otros_medios = caja.total_ventas() - caja.efectivo_ventas
+        caja.movimientos_neto = caja.total_ingresos() - caja.total_retiros()
+        caja.esperado = (
+            caja.monto_inicial + caja.efectivo_ventas + caja.movimientos_neto
+        )
+    pedidos_pendientes = (
+        list(jornada.ventas.filter(estado="abierta").select_related("mesa"))
+        if es_anterior else []
+    )
+
+    if request.method == "POST" and (es_anterior or cajas_pendientes):
+        # El administrador cierra lo pendiente: anula los pedidos de una
+        # jornada anterior con un motivo y cierra las cajas indicadas.
+        errores = []
+        motivo = request.POST.get("motivo", "").strip()
+        if pedidos_pendientes and len(motivo) < 5:
+            errores.append(
+                "Indica el motivo para anular los pedidos pendientes "
+                "(mínimo 5 caracteres)."
+            )
+        contados = {}
+        for caja in cajas_pendientes:
+            monto = _parsear_monto(request.POST.get(f"contado_{caja.id}"))
+            if monto is None:
+                errores.append(
+                    f"Ingresa el efectivo contado de la caja de "
+                    f"{caja.usuario.get_full_name() or caja.usuario.username}."
+                )
+            contados[caja.id] = monto
+        if errores:
+            for e in errores:
+                messages.error(request, e)
+            return render(
+                request,
+                "ventas/jornada_cerrada.html",
+                {"jornada": jornada, "es_anterior": es_anterior, "motivo": motivo,
+                 "cajas_pendientes": cajas_pendientes,
+                 "pedidos_pendientes": pedidos_pendientes},
+            )
+
+        with transaction.atomic():
+            for venta in pedidos_pendientes:
+                venta.estado = "anulada"
+                venta.anulada = True
+                venta.motivo_anulacion = motivo
+                venta.save(update_fields=["estado", "anulada", "motivo_anulacion"])
+                _historial(request.user, "Anulación de venta",
+                           f"{venta.codigo}: {motivo} (cierre de jornada anterior)")
+            for caja in cajas_pendientes:
+                esperado = caja.efectivo_esperado()
+                contado = contados[caja.id]
+                CierreCaja.objects.create(
+                    caja=caja,
+                    monto_contado=contado,
+                    monto_esperado=esperado,
+                    diferencia=contado - esperado,
+                    observacion=(
+                        f"Cierre administrativo: la caja no se cerró el "
+                        f"{jornada.fecha:%d-%m-%Y}."
+                        if es_anterior else
+                        "Cierre administrativo: la cuenta del cajero fue "
+                        "desactivada con la caja abierta."
+                    ),
+                )
+                caja.abierta = False
+                caja.fecha_cierre = timezone.now()
+                caja.save(update_fields=["abierta", "fecha_cierre"])
+                _historial(
+                    request.user, "Cierre de caja",
+                    f"Cierre administrativo de la caja de {caja.usuario.username}: "
+                    f"esperado ${esperado} / contado ${contado} / "
+                    f"diferencia ${contado - esperado}",
+                )
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     if request.method == "POST":
         cajas_abiertas = jornada.cajas.filter(abierta=True)
         ventas_abiertas = jornada.ventas.filter(estado="abierta")
@@ -585,16 +897,31 @@ def cerrar_jornada(request):
             return redirect("inicio")
 
         if ventas_abiertas.exists():
+<<<<<<< HEAD
             messages.error(
                 request,
                 "No se puede cerrar la jornada: hay pedidos de mesa "
                 "sin cobrar.",
             )
+=======
+            if jornada.fecha < timezone.localdate():
+                texto = (
+                    "No se puede cerrar la jornada: tiene pedidos de mesa "
+                    "pendientes. Anúlalos en «Mesas» indicando el motivo."
+                )
+            else:
+                texto = (
+                    "No se puede cerrar la jornada: hay pedidos de mesa "
+                    "sin cobrar."
+                )
+            messages.error(request, texto)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             return redirect("inicio")
 
         with transaction.atomic():
             # Fin del día: se liberan las mesas y se cierran los tickets
             # pendientes, para que la jornada siguiente parta de cero.
+<<<<<<< HEAD
             mesas_liberadas = Mesa.objects.filter(estado="ocupada").update(
                 estado="disponible",
                 fecha_ocupacion=None,
@@ -603,6 +930,28 @@ def cerrar_jornada(request):
                 venta__jornada=jornada,
                 atendido=False,
             ).update(atendido=True, fecha_atencion=timezone.now())
+=======
+            # Solo se liberan las mesas sin pedidos pendientes: si se cierra
+            # una jornada anterior, las mesas en uso hoy no se tocan.
+            ahora = timezone.now()
+            mesas_libres = Mesa.objects.filter(estado="ocupada").exclude(
+                ventas__estado="abierta"
+            )
+            OcupacionMesa.objects.filter(
+                fin__isnull=True, mesa__in=mesas_libres
+            ).update(fin=ahora)
+            mesas_liberadas = Mesa.objects.filter(
+                id__in=list(mesas_libres.values_list("id", flat=True))
+            ).update(estado="disponible", fecha_ocupacion=None)
+            Ticket.objects.filter(
+                venta__jornada=jornada,
+                listo=False,
+            ).exclude(tipo="cliente").update(listo=True, fecha_listo=ahora)
+            Ticket.objects.filter(
+                venta__jornada=jornada,
+                atendido=False,
+            ).update(atendido=True, fecha_atencion=ahora)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
             jornada.abierta = False
             jornada.fecha_cierre = timezone.now()
@@ -620,13 +969,27 @@ def cerrar_jornada(request):
                 f"Jornada {jornada.fecha} · mesas liberadas: {mesas_liberadas}",
             )
 
+<<<<<<< HEAD
         messages.success(request, "Jornada cerrada correctamente.")
+=======
+        messages.success(
+            request,
+            f"Jornada del {jornada.fecha:%d-%m-%Y} cerrada correctamente.",
+        )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         return redirect("inicio")
 
     return render(
         request,
         "ventas/jornada_cerrada.html",
+<<<<<<< HEAD
         {"jornada": jornada},
+=======
+        {"jornada": jornada, "es_anterior": es_anterior,
+         "cajas_pendientes": cajas_pendientes,
+         "pedidos_pendientes": pedidos_pendientes,
+         "motivo": "Cliente se retiró sin pagar"},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -672,6 +1035,34 @@ def nueva_venta(request):
     if punto is None:
         punto = puntos.first()
 
+<<<<<<< HEAD
+=======
+    # Agregar productos a un pedido de mesa que sigue abierto.
+    pedido_base = None
+    agregar_id = request.POST.get("agregar_a") or request.GET.get("agregar")
+    if agregar_id:
+        pedido_base = (
+            Venta.objects.filter(id=agregar_id)
+            .select_related("mesa", "punto_venta", "jornada", "convenio")
+            .first()
+        )
+        if (
+            pedido_base is None
+            or pedido_base.estado != "abierta"
+            or pedido_base.mesa is None
+        ):
+            messages.error(
+                request,
+                "Solo se pueden agregar productos a un pedido de mesa sin cobrar.",
+            )
+            return redirect("mesas")
+        if _es_de_jornada_anterior(pedido_base):
+            messages.error(request, _aviso_pedido_anterior(pedido_base))
+            return redirect("mesas")
+        if pedido_base.punto_venta:
+            punto = pedido_base.punto_venta
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     items_menu = MenuProducto.objects.none()
     if punto:
         items_menu = (
@@ -680,7 +1071,13 @@ def nueva_venta(request):
                 producto__activo=True,
             )
             .select_related("producto", "producto__categoria")
+<<<<<<< HEAD
             .order_by("posicion", "producto__nombre")
+=======
+            # Agrupado por categoría (cada filtro aparece una sola vez) y,
+            # dentro de cada una, según la posición definida en el menú.
+            .order_by("producto__categoria__nombre", "posicion", "producto__nombre")
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         )
 
     mesas = Mesa.objects.filter(
@@ -719,6 +1116,10 @@ def nueva_venta(request):
         "solo_mesero": solo_mesero,
         "caja": caja,
         "jornada": jornada,
+<<<<<<< HEAD
+=======
+        "pedido_base": pedido_base,
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     }
 
     if request.method != "POST":
@@ -737,6 +1138,16 @@ def nueva_venta(request):
         medio_pago = "efectivo"
         cliente_id = ""
         convenio_id = ""
+<<<<<<< HEAD
+=======
+    if pedido_base:
+        # Lo agregado se suma a la cuenta de la mesa: se cobra al final.
+        tipo = "mesa"
+        medio_pago = "efectivo"
+        mesa_id = ""
+        cliente_id = ""
+        convenio_id = ""
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     observacion = request.POST.get("observacion", "").strip()[:255]
     recibido_texto = request.POST.get("monto_recibido", "0")
     carrito_texto = request.POST.get("carrito", "[]")
@@ -838,6 +1249,7 @@ def nueva_venta(request):
         errores.append("Debes agregar al menos un producto.")
 
     mesa = None
+<<<<<<< HEAD
     if tipo == "mesa":
         if not mesa_id:
             errores.append("Debes seleccionar una mesa.")
@@ -851,6 +1263,15 @@ def nueva_venta(request):
                 errores.append(
                     "La mesa seleccionada ya no está disponible."
                 )
+=======
+    if tipo == "mesa" and pedido_base is None:
+        if not mesa_id:
+            errores.append("Debes elegir o escribir una mesa.")
+        else:
+            mesa, error_mesa = _buscar_mesa_libre(mesa_id)
+            if error_mesa:
+                errores.append(error_mesa)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     cliente = None
     if medio_pago == "interno":
@@ -904,10 +1325,41 @@ def nueva_venta(request):
         for error in errores:
             messages.error(request, error)
         contexto["carrito_inicial"] = carrito_texto
+<<<<<<< HEAD
         return render(request, "ventas/pos.html", contexto)
 
     # ------------------- Registro de la venta -------------------
     with transaction.atomic():
+=======
+        # Se mantiene «En mesa» para que no se cobre como venta rápida
+        # por error; la mesa rechazada no se vuelve a proponer.
+        contexto["tipo_inicial"] = tipo
+        contexto["mesa_inicial"] = "" if mesa is None else mesa.codigo
+        return render(request, "ventas/pos.html", contexto)
+
+    if pedido_base:
+        return _agregar_a_pedido(request, pedido_base, lineas, observacion)
+
+    # ------------------- Registro de la venta -------------------
+    with transaction.atomic():
+        if mesa is not None:
+            # Se vuelve a revisar con la mesa bloqueada: si otro usuario la
+            # ocupó o el administrador la deshabilitó en este instante, no
+            # se registra nada.
+            mesa = Mesa.objects.select_for_update().get(id=mesa.id)
+            if mesa.estado != "disponible" or not mesa.habilitada:
+                transaction.set_rollback(True)
+                messages.error(
+                    request,
+                    f"La mesa {mesa.codigo} dejó de estar disponible. "
+                    "Elige otra mesa; el pedido no se registró.",
+                )
+                contexto["carrito_inicial"] = carrito_texto
+                contexto["tipo_inicial"] = "mesa"
+                contexto["mesa_inicial"] = ""
+                return render(request, "ventas/pos.html", contexto)
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         venta = Venta.objects.create(
             usuario=request.user,
             jornada=jornada,
@@ -940,6 +1392,7 @@ def nueva_venta(request):
                 entregado=es_juego,
                 fecha_entrega=timezone.now() if es_juego else None,
             )
+<<<<<<< HEAD
             if linea["precio"] != linea["producto"].precio:
                 _historial(
                     request.user,
@@ -950,6 +1403,8 @@ def nueva_venta(request):
                         f"{pesos(linea['precio'])}"
                     ),
                 )
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
         if tipo == "rapida":
             Pago.objects.create(
@@ -962,9 +1417,13 @@ def nueva_venta(request):
             )
 
         if mesa is not None:
+<<<<<<< HEAD
             mesa.estado = "ocupada"
             mesa.fecha_ocupacion = timezone.now()
             mesa.save(update_fields=["estado", "fecha_ocupacion"])
+=======
+            mesa.ocupar()
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
         _generar_tickets(venta)
 
@@ -994,6 +1453,126 @@ def nueva_venta(request):
     return redirect("comprobante", venta_id=venta.id)
 
 
+<<<<<<< HEAD
+=======
+def _agregar_a_pedido(request, pedido, lineas, observacion):
+    """Suma productos a un pedido de mesa abierto, con tickets solo de lo nuevo."""
+    with transaction.atomic():
+        pedido = Venta.objects.select_for_update().get(id=pedido.id)
+        if pedido.estado != "abierta":
+            messages.error(
+                request,
+                f"El pedido {pedido.codigo} ya fue cobrado o anulado; "
+                "no se agregó nada.",
+            )
+            return redirect("mesas")
+
+        nuevos = []
+        for linea in lineas:
+            es_juego = linea["producto"].tipo == "juego"
+            nuevos.append(
+                DetalleVenta.objects.create(
+                    venta=pedido,
+                    producto=linea["producto"],
+                    cantidad=linea["cantidad"],
+                    precio=linea["precio"],
+                    precio_original=linea["producto"].precio,
+                    comentario=linea["comentario"],
+                    entregado=es_juego,
+                    fecha_entrega=timezone.now() if es_juego else None,
+                )
+            )
+
+        subtotal = sum(d.subtotal() for d in pedido.detalles.all())
+        descuento = 0
+        if pedido.convenio:
+            descuento = subtotal * pedido.convenio.descuento // 100
+        pedido.subtotal = subtotal
+        pedido.descuento = descuento
+        pedido.total = subtotal - descuento
+        if observacion:
+            pedido.observacion = (
+                f"{pedido.observacion} · {observacion}"
+                if pedido.observacion else observacion
+            )[:255]
+        pedido.save(
+            update_fields=["subtotal", "descuento", "total", "observacion"]
+        )
+
+        _generar_tickets(pedido, detalles=nuevos, con_cliente=False)
+
+        agregado = ", ".join(
+            f"{d.cantidad} × {d.producto.nombre}" for d in nuevos
+        )
+        _historial(
+            request.user,
+            "Productos agregados a pedido",
+            f"{pedido.codigo} - Mesa {pedido.mesa.codigo}: {agregado}",
+        )
+
+    messages.success(
+        request,
+        f"Se agregó al pedido {pedido.codigo} (mesa {pedido.mesa.codigo}): "
+        f"{agregado}. Nuevo total: {pesos(pedido.total)}.",
+    )
+    return redirect("mesas")
+
+
+OPCIONES_POR_PAGINA = (5, 10, 20, 50)
+
+
+def _paginar(request, lista):
+    """Divide una lista de mantenedor en páginas (5, 10, 20 o 50 filas).
+
+    La cantidad elegida se recuerda en la sesión, así se mantiene al
+    pasar de un mantenedor a otro.
+    """
+    try:
+        por_pagina = int(request.GET.get("por_pagina", ""))
+    except ValueError:
+        por_pagina = request.session.get("por_pagina", 10)
+    if por_pagina not in OPCIONES_POR_PAGINA:
+        por_pagina = 10
+    request.session["por_pagina"] = por_pagina
+    pagina = Paginator(lista, por_pagina).get_page(request.GET.get("pagina"))
+    pagina.opciones = OPCIONES_POR_PAGINA
+    # Con muchas páginas se muestran solo las cercanas: 1 … 4 5 6 … 40
+    pagina.rango = list(
+        pagina.paginator.get_elided_page_range(
+            pagina.number, on_each_side=2, on_ends=1
+        )
+    )
+    pagina.puntos = pagina.paginator.ELLIPSIS
+    return pagina
+
+
+def _buscar_mesa_libre(texto):
+    """Busca la mesa por su código escrito (A5, a5, «Mesa A5») o por su id.
+
+    Devuelve (mesa, None) si está libre, o (None, mensaje) explicando por qué
+    no se puede usar.
+    """
+    texto = str(texto).strip()
+    codigo = texto.upper().replace("MESA", "").strip()
+    mesa = Mesa.objects.filter(codigo=codigo).first()
+    if mesa is None and texto.isdigit():
+        mesa = Mesa.objects.filter(id=int(texto)).first()
+    if mesa is None:
+        return None, f"La mesa «{texto}» no existe."
+    if not mesa.habilitada or mesa.estado == "deshabilitada":
+        return None, (
+            f"La mesa {mesa.codigo} está deshabilitada. Elige otra mesa; "
+            "el pedido no se registró."
+        )
+    if mesa.estado != "disponible":
+        return None, (
+            f"La mesa {mesa.codigo} está ocupada. Elige otra mesa; "
+            "el pedido no se registró."
+        )
+    return mesa, None
+
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 @requiere_cualquier_grupo("Administrador", "Cajero", "Mesero")
 def comprobante(request, venta_id):
     venta = get_object_or_404(
@@ -1015,10 +1594,18 @@ def comprobante(request, venta_id):
 @requiere_cualquier_grupo("Administrador", "Cajero", "Mesero")
 def ventas_jornada(request):
     jornada = Jornada.activa()
+<<<<<<< HEAD
+=======
+    # Filtros por estado y por folio (aporte de Wayans Crespo).
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     estado_filtro = request.GET.get("estado", "").strip()
     folio_filtro = request.GET.get("q", "").strip()
 
     ventas = Venta.objects.none()
+<<<<<<< HEAD
+=======
+    por_estado = {}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     if jornada:
         ventas = (
             Venta.objects.filter(jornada=jornada)
@@ -1026,6 +1613,14 @@ def ventas_jornada(request):
             .prefetch_related("detalles__producto")
             .order_by("-fecha")
         )
+<<<<<<< HEAD
+=======
+        # Cantidad por estado para los botones de filtro (un toque filtra).
+        por_estado = dict(
+            Venta.objects.filter(jornada=jornada)
+            .order_by().values_list("estado").annotate(n=Count("id"))
+        )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         if estado_filtro in ("pagada", "abierta", "anulada"):
             ventas = ventas.filter(estado=estado_filtro)
         if folio_filtro:
@@ -1039,6 +1634,15 @@ def ventas_jornada(request):
             "jornada": jornada,
             "estado_filtro": estado_filtro,
             "folio_filtro": folio_filtro,
+<<<<<<< HEAD
+=======
+            "botones_estado": [
+                ("", "Todas", sum(por_estado.values())),
+                ("pagada", "Pagadas", por_estado.get("pagada", 0)),
+                ("abierta", "Por cobrar", por_estado.get("abierta", 0)),
+                ("anulada", "Anuladas", por_estado.get("anulada", 0)),
+            ],
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         },
     )
 
@@ -1054,6 +1658,15 @@ def cobrar_venta(request, venta_id):
         messages.info(request, "Esta venta ya está cerrada.")
         return redirect("ventas_jornada")
 
+<<<<<<< HEAD
+=======
+    # Un pedido de un día anterior no se cobra en la caja de hoy: cada día
+    # cuadra con su propio dinero. El administrador lo anula con su motivo.
+    if _es_de_jornada_anterior(venta):
+        messages.error(request, _aviso_pedido_anterior(venta))
+        return redirect("mesas")
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     # El dinero entra en la caja de quien cobra, para que la
     # cuadratura de esa caja incluya este pago.
     caja_cobro = Caja.activa_de(request.user)
@@ -1067,7 +1680,10 @@ def cobrar_venta(request, venta_id):
     if request.method == "POST":
         medio_pago = request.POST.get("medio_pago", "efectivo")
         cliente_id = request.POST.get("cliente_interno", "")
+<<<<<<< HEAD
         convenio_id = request.POST.get("convenio", "")
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         recibido_texto = request.POST.get("monto_recibido", "0")
 
         errores = []
@@ -1085,6 +1701,7 @@ def cobrar_venta(request, venta_id):
                     "Selecciona el trabajador para el consumo interno."
                 )
 
+<<<<<<< HEAD
         convenio_aplicado = venta.convenio
         descuento_final = venta.descuento
         total_final = venta.total
@@ -1102,6 +1719,9 @@ def cobrar_venta(request, venta_id):
                 total_final = venta.subtotal - descuento_final
 
         recibido = total_final
+=======
+        recibido = venta.total
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         vuelto = 0
         if medio_pago == "efectivo":
             try:
@@ -1114,12 +1734,20 @@ def cobrar_venta(request, venta_id):
                 recibido = None
             if recibido is None:
                 recibido = 0
+<<<<<<< HEAD
             elif recibido < total_final:
+=======
+            elif recibido < venta.total:
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                 errores.append(
                     "El efectivo recibido es menor que el total."
                 )
             else:
+<<<<<<< HEAD
                 vuelto = recibido - total_final
+=======
+                vuelto = recibido - venta.total
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
         if errores:
             for error in errores:
@@ -1135,18 +1763,24 @@ def cobrar_venta(request, venta_id):
             )
             venta.medio_pago = medio_pago
             venta.cliente_interno = cliente
+<<<<<<< HEAD
             venta.convenio = convenio_aplicado
             venta.descuento = descuento_final
             venta.total = total_final
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             venta.estado = "pagada"
             venta.caja = caja_cobro
             venta.save(
                 update_fields=[
                     "medio_pago",
                     "cliente_interno",
+<<<<<<< HEAD
                     "convenio",
                     "descuento",
                     "total",
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     "estado",
                     "caja",
                 ]
@@ -1167,10 +1801,14 @@ def cobrar_venta(request, venta_id):
                     mesa=mesa, estado="abierta"
                 ).exists()
             ):
+<<<<<<< HEAD
                 minutos = mesa.minutos_ocupada
                 mesa.estado = "disponible"
                 mesa.fecha_ocupacion = None
                 mesa.save(update_fields=["estado", "fecha_ocupacion"])
+=======
+                minutos = mesa.liberar()
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                 _historial(
                     request.user,
                     "Liberación de mesa",
@@ -1185,15 +1823,30 @@ def cobrar_venta(request, venta_id):
         messages.success(request, texto)
         return redirect("comprobante", venta_id=venta.id)
 
+<<<<<<< HEAD
+=======
+    # Aviso: se puede cobrar antes de entregar (el cliente quiere pagar
+    # altiro), pero el cajero debe saber qué falta y la mesa no se libera
+    # por defecto, porque la gente sigue esperando su pedido.
+    sin_entregar = [d for d in venta.detalles.all() if not d.entregado]
+    tickets_pendientes = list(
+        venta.tickets.filter(tipo__in=["cocina", "barra"], atendido=False)
+    )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     return render(
         request,
         "ventas/cobrar.html",
         {
             "venta": venta,
             "clientes": ClienteInterno.objects.filter(activo=True),
+<<<<<<< HEAD
             "convenios": Convenio.objects.filter(activo=True).order_by(
                 "nombre"
             ),
+=======
+            "sin_entregar": sin_entregar,
+            "tickets_pendientes": tickets_pendientes,
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         },
     )
 
@@ -1235,11 +1888,15 @@ def anular_venta(request, venta_id):
             mesa=venta.mesa,
             estado="abierta",
         ).exists():
+<<<<<<< HEAD
             venta.mesa.estado = "disponible"
             venta.mesa.fecha_ocupacion = None
             venta.mesa.save(
                 update_fields=["estado", "fecha_ocupacion"]
             )
+=======
+            venta.mesa.liberar()
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
         _historial(
             request.user,
@@ -1248,6 +1905,11 @@ def anular_venta(request, venta_id):
         )
 
     messages.success(request, "Venta anulada correctamente.")
+<<<<<<< HEAD
+=======
+    if venta.mesa_id:
+        return redirect("mesas")
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     return redirect("ventas_jornada")
 
 
@@ -1279,6 +1941,7 @@ def tickets(request):
         .order_by("-fecha_atencion")[:15]
     )
 
+<<<<<<< HEAD
     return render(
         request,
         "ventas/tickets.html",
@@ -1290,10 +1953,34 @@ def tickets(request):
 def entregar_ticket(request, ticket_id):
     ticket = get_object_or_404(Ticket, id=ticket_id)
 
+=======
+    # Cada perfil ve solo el botón del paso que le corresponde.
+    pendientes = list(pendientes)
+    for ticket in pendientes:
+        ticket.boton_listo = ticket.puede_marcar_listo(request.user)
+        ticket.boton_entregar = ticket.puede_entregar(request.user)
+
+    return render(
+        request,
+        "ventas/tickets.html",
+        {
+            "pendientes": pendientes,
+            "en_preparacion": sum(1 for t in pendientes if not t.listo),
+            "listos": sum(1 for t in pendientes if t.listo),
+            "atendidos": atendidos,
+        },
+    )
+
+
+@requiere_cualquier_grupo("Administrador", "Cocina")
+def marcar_listo(request, ticket_id):
+    """Paso 1: cocina o barra deja el pedido listo para entregar."""
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     if request.method != "POST":
         return redirect("tickets")
 
     with transaction.atomic():
+<<<<<<< HEAD
         ticket.atendido = True
         ticket.fecha_atencion = timezone.now()
         ticket.save(update_fields=["atendido", "fecha_atencion"])
@@ -1314,6 +2001,77 @@ def entregar_ticket(request, ticket_id):
             detalle.save(
                 update_fields=["entregado", "fecha_entrega"]
             )
+=======
+        # select_for_update evita que dos personas marquen a la vez.
+        ticket = get_object_or_404(
+            Ticket.objects.select_for_update().select_related("venta"),
+            id=ticket_id,
+        )
+        if ticket.listo or ticket.atendido:
+            messages.info(request, "Este pedido ya estaba marcado como listo.")
+            return redirect("tickets")
+        if not ticket.puede_marcar_listo(request.user):
+            messages.error(request, "No puedes marcar este pedido como listo.")
+            return redirect("tickets")
+
+        ticket.listo = True
+        ticket.fecha_listo = timezone.now()
+        ticket.save(update_fields=["listo", "fecha_listo"])
+        _historial(
+            request.user,
+            "Pedido listo",
+            f"Ticket {ticket.id} ({ticket.get_tipo_display()}) - "
+            f"Venta {ticket.venta.codigo}",
+        )
+
+    messages.success(
+        request,
+        f"Pedido {ticket.venta.codigo} listo para entregar.",
+    )
+    return redirect("tickets")
+
+
+@requiere_cualquier_grupo("Administrador", "Cajero", "Mesero")
+def entregar_ticket(request, ticket_id):
+    """Paso 2: el mesero (mesa) o el cajero (venta rápida) lo entrega."""
+    if request.method != "POST":
+        return redirect("tickets")
+
+    with transaction.atomic():
+        ticket = get_object_or_404(
+            Ticket.objects.select_for_update().select_related(
+                "venta", "venta__mesa"
+            ),
+            id=ticket_id,
+        )
+        if ticket.atendido:
+            messages.info(request, "Este pedido ya estaba entregado.")
+            return redirect("tickets")
+        if not ticket.listo:
+            messages.error(
+                request,
+                "El pedido todavía está en preparación. "
+                "Cocina o barra debe marcarlo como listo primero.",
+            )
+            return redirect("tickets")
+        if not ticket.puede_entregar(request.user):
+            if ticket.venta.mesa_id:
+                texto = "Los pedidos en mesa los entrega el mesero."
+            else:
+                texto = "Las ventas rápidas las entrega el cajero en la barra."
+            messages.error(request, texto)
+            return redirect("tickets")
+
+        ahora = timezone.now()
+        ticket.atendido = True
+        ticket.fecha_atencion = ahora
+        ticket.save(update_fields=["atendido", "fecha_atencion"])
+
+        DetalleVenta.objects.filter(
+            id__in=[d.id for d in ticket.productos()],
+            fecha_entrega__isnull=True,
+        ).update(entregado=True, fecha_entrega=ahora)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
         _historial(
             request.user,
@@ -1335,6 +2093,20 @@ def entregar_ticket(request, ticket_id):
 
 @requiere_cualquier_grupo("Administrador", "Cajero", "Mesero")
 def mesas(request):
+<<<<<<< HEAD
+=======
+    # Se muestran TODOS los pedidos sin cobrar, también los de una jornada
+    # anterior que no se cerró: si no, quedan ocultos y bloquean su mesa.
+    jornada = Jornada.activa()
+    ventas_abiertas = list(
+        Venta.objects.filter(estado="abierta")
+        .select_related("mesa", "usuario", "jornada")
+        .prefetch_related("detalles__producto")
+        .order_by("fecha")
+    )
+    for v in ventas_abiertas:
+        v.de_jornada_anterior = jornada is None or v.jornada_id != jornada.id
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     filas = []
     for letra in "ABCDEFGH":
         mesas_fila = Mesa.objects.filter(
@@ -1354,6 +2126,7 @@ def mesas(request):
             "mesas_ocupadas": Mesa.objects.filter(
                 estado="ocupada"
             ).count(),
+<<<<<<< HEAD
             "ventas_abiertas": (
                 Venta.objects.filter(
                     estado="abierta",
@@ -1363,6 +2136,10 @@ def mesas(request):
                 .prefetch_related("detalles__producto")
                 .order_by("fecha")
             ),
+=======
+            "ventas_abiertas": ventas_abiertas,
+            "hay_anteriores": any(v.de_jornada_anterior for v in ventas_abiertas),
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         },
     )
 
@@ -1374,6 +2151,7 @@ def liberar_mesa(request, mesa_id):
     if request.method != "POST":
         return redirect("mesas")
 
+<<<<<<< HEAD
     if Venta.objects.filter(mesa=mesa, estado="abierta").exists():
         messages.error(
             request,
@@ -1387,6 +2165,26 @@ def liberar_mesa(request, mesa_id):
     mesa.estado = "disponible"
     mesa.fecha_ocupacion = None
     mesa.save(update_fields=["estado", "fecha_ocupacion"])
+=======
+    pendiente = (
+        Venta.objects.filter(mesa=mesa, estado="abierta")
+        .select_related("jornada")
+        .order_by("fecha")
+        .first()
+    )
+    if pendiente:
+        if _es_de_jornada_anterior(pendiente):
+            texto = _aviso_pedido_anterior(pendiente)
+        else:
+            texto = (
+                f"La mesa {mesa.codigo} tiene el pedido {pendiente.codigo} sin "
+                "cobrar. Cóbralo antes de liberarla."
+            )
+        messages.error(request, texto)
+        return redirect("mesas")
+
+    minutos = mesa.liberar()
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     _historial(
         request.user,
@@ -1413,6 +2211,13 @@ def trasladar_venta(request, venta_id):
         )
         return redirect("mesas")
 
+<<<<<<< HEAD
+=======
+    if _es_de_jornada_anterior(venta):
+        messages.error(request, _aviso_pedido_anterior(venta))
+        return redirect("mesas")
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     mesas_libres = Mesa.objects.filter(
         estado="disponible",
         habilitada=True,
@@ -1438,6 +2243,7 @@ def trasladar_venta(request, venta_id):
             venta.mesa = destino
             venta.save(update_fields=["mesa"])
 
+<<<<<<< HEAD
             origen.estado = "disponible"
             origen.fecha_ocupacion = None
             origen.save(update_fields=["estado", "fecha_ocupacion"])
@@ -1445,6 +2251,10 @@ def trasladar_venta(request, venta_id):
             destino.estado = "ocupada"
             destino.fecha_ocupacion = timezone.now()
             destino.save(update_fields=["estado", "fecha_ocupacion"])
+=======
+            origen.liberar()
+            destino.ocupar()
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
             _historial(
                 request.user,
@@ -1477,6 +2287,7 @@ def trasladar_venta(request, venta_id):
 @requiere_grupo("Administrador")
 def reportes(request):
     hoy = timezone.localdate()
+<<<<<<< HEAD
     jornada = Jornada.activa()
     fecha_desde = _parsear_fecha(request.GET.get("desde"), hoy)
     fecha_hasta = _parsear_fecha(request.GET.get("hasta"), hoy)
@@ -1493,17 +2304,47 @@ def reportes(request):
         cantidad=Count("id"),
     )
     resumen["total"] = resumen["total"] or 0
+=======
+    desde, hasta, error = _rango_de_fechas(request, hoy)
+    if error:
+        messages.error(request, error)
+    modo = request.GET.get("comparar", "fecha")
+    if modo not in ("fecha", "semana"):
+        modo = "fecha"
+
+    base = Venta.objects.filter(
+        estado="pagada",
+        fecha__date__gte=desde,
+        fecha__date__lte=hasta,
+    )
+
+    resumen = base.aggregate(total=Sum("total"), cantidad=Count("id"))
+    resumen["total"] = resumen["total"] or 0
+    resumen["promedio"] = (
+        round(resumen["total"] / resumen["cantidad"])
+        if resumen["cantidad"] else 0
+    )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     por_medio = base.values("medio_pago").annotate(
         total=Sum("total"),
         cantidad=Count("id"),
     ).order_by("-total")
+<<<<<<< HEAD
+=======
+    nombres_medio = dict(Venta.MEDIOS_PAGO)
+    por_medio = [
+        {**fila, "nombre": nombres_medio.get(fila["medio_pago"], fila["medio_pago"])}
+        for fila in por_medio
+    ]
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     por_punto = base.values("punto_venta__nombre").annotate(
         total=Sum("total"),
         cantidad=Count("id"),
     ).order_by("-total")
 
+<<<<<<< HEAD
     mas_vendidos = (
         DetalleVenta.objects.filter(
             venta__estado="pagada",
@@ -1650,18 +2491,41 @@ def reportes(request):
                 "anterior": total_anterior,
             }
         )
+=======
+    # Monto = precio cobrado x cantidad (antes sumaba solo el precio).
+    mas_vendidos = (
+        DetalleVenta.objects.filter(venta__in=base)
+        .values("producto__nombre")
+        .annotate(total=Sum(F("precio") * F("cantidad")))
+        .annotate(cantidad=Sum("cantidad"))
+        .order_by("-cantidad", "producto__nombre")[:10]
+    )
+
+    tiempos = _reporte_de_tiempos(desde, hasta)
+    comparacion = _comparacion_anio_anterior(desde, hasta, modo, resumen)
+    serie = _serie_diaria(desde, hasta, modo)
+    control = _reporte_de_control(desde, hasta)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     return render(
         request,
         "ventas/reportes.html",
         {
+<<<<<<< HEAD
             "jornada": jornada,
             "fecha_desde": fecha_desde,
             "fecha_hasta": fecha_hasta,
+=======
+            "desde": desde,
+            "hasta": hasta,
+            "un_dia": desde == hasta,
+            "modo": modo,
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             "resumen": resumen,
             "por_medio": por_medio,
             "por_punto": por_punto,
             "mas_vendidos": mas_vendidos,
+<<<<<<< HEAD
             "espera_promedio": espera_promedio,
             "entrega_promedio": entrega_promedio,
             "permanencia_mesa_promedio": permanencia_mesa_promedio,
@@ -1670,10 +2534,17 @@ def reportes(request):
             "consumos_internos": consumos_internos,
             "comparacion": comparacion,
             "serie": serie,
+=======
+            "tiempos": tiempos,
+            "comparacion": comparacion,
+            "serie": serie,
+            "control": control,
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         },
     )
 
 
+<<<<<<< HEAD
 @requiere_grupo("Administrador")
 def exportar_reporte_csv(request):
     """Exporta las ventas del rango seleccionado a CSV seguro (HU-22)."""
@@ -1752,10 +2623,250 @@ def exportar_reporte_csv(request):
         f"Período {fecha_desde:%d-%m-%Y} al {fecha_hasta:%d-%m-%Y}",
     )
     return respuesta
+=======
+MAX_DIAS_REPORTE = 366
+
+
+def _rango_de_fechas(request, hoy):
+    """Lee ?desde=AAAA-MM-DD&hasta=AAAA-MM-DD. Por defecto, hoy."""
+    texto_desde = request.GET.get("desde", "").strip()
+    texto_hasta = request.GET.get("hasta", "").strip()
+    if not texto_desde and not texto_hasta:
+        return hoy, hoy, None
+    try:
+        desde = date.fromisoformat(texto_desde) if texto_desde else hoy
+        hasta = date.fromisoformat(texto_hasta) if texto_hasta else desde
+    except ValueError:
+        return hoy, hoy, "Fecha no válida. Se muestran los datos de hoy."
+    if desde > hasta:
+        desde, hasta = hasta, desde
+    if hasta > hoy:
+        return hoy, hoy, "No se pueden consultar fechas futuras."
+    if (hasta - desde).days + 1 > MAX_DIAS_REPORTE:
+        return hoy, hoy, "El rango máximo es de un año."
+    return desde, hasta, None
+
+
+def _mismo_dia_anio_anterior(fecha, modo="fecha"):
+    """Fecha equivalente del año anterior.
+
+    modo "fecha": misma fecha calendario (el 29 de febrero pasa al 28).
+    modo "semana": mismo día de la semana, 52 semanas antes (364 días).
+    """
+    if modo == "semana":
+        return fecha - timedelta(days=364)
+    try:
+        return fecha.replace(year=fecha.year - 1)
+    except ValueError:
+        return fecha.replace(year=fecha.year - 1, day=28)
+
+
+def _totales_por_dia(desde, hasta):
+    filas = (
+        Venta.objects.filter(
+            estado="pagada",
+            fecha__date__gte=desde,
+            fecha__date__lte=hasta,
+        )
+        .annotate(dia=TruncDate("fecha"))
+        .values("dia")
+        .annotate(total=Sum("total"), cantidad=Count("id"))
+    )
+    return {f["dia"]: f for f in filas}
+
+
+def _comparacion_anio_anterior(desde, hasta, modo, resumen):
+    desde_ant = _mismo_dia_anio_anterior(desde, modo)
+    hasta_ant = _mismo_dia_anio_anterior(hasta, modo)
+    anterior = Venta.objects.filter(
+        estado="pagada",
+        fecha__date__gte=desde_ant,
+        fecha__date__lte=hasta_ant,
+    ).aggregate(total=Sum("total"), cantidad=Count("id"))
+    comparacion = {
+        "desde_anterior": desde_ant,
+        "hasta_anterior": hasta_ant,
+        "total_actual": resumen["total"],
+        "cantidad_actual": resumen["cantidad"],
+        "total_anterior": anterior["total"] or 0,
+        "cantidad_anterior": anterior["cantidad"] or 0,
+        "variacion": None,
+    }
+    if comparacion["total_anterior"]:
+        comparacion["variacion"] = round(
+            (comparacion["total_actual"] - comparacion["total_anterior"])
+            / comparacion["total_anterior"]
+            * 100,
+            1,
+        )
+    return comparacion
+
+
+def _serie_diaria(desde, hasta, modo):
+    """Totales por día para el gráfico: actual vs año anterior.
+
+    Con un solo día se muestran los 7 días que terminan en esa fecha;
+    con un rango, sus últimos 31 días como máximo.
+    """
+    if desde == hasta:
+        inicio = hasta - timedelta(days=6)
+    else:
+        inicio = max(desde, hasta - timedelta(days=30))
+    dias = [inicio + timedelta(days=n) for n in range((hasta - inicio).days + 1)]
+    actuales = _totales_por_dia(inicio, hasta)
+    anteriores = _totales_por_dia(
+        _mismo_dia_anio_anterior(inicio, modo),
+        _mismo_dia_anio_anterior(hasta, modo),
+    )
+    serie = []
+    for dia in dias:
+        dia_ant = _mismo_dia_anio_anterior(dia, modo)
+        serie.append(
+            {
+                "dia": dia.strftime("%d-%m"),
+                "actual": (actuales.get(dia) or {}).get("total") or 0,
+                "anterior": (anteriores.get(dia_ant) or {}).get("total") or 0,
+            }
+        )
+    return serie
+
+
+def _promedio(valores):
+    valores = [v for v in valores if v is not None]
+    return round(sum(valores) / len(valores)) if valores else None
+
+
+def _reporte_de_tiempos(desde, hasta):
+    """Tiempos de preparación, entrega y uso de mesas (REQ-23)."""
+    tickets = list(
+        Ticket.objects.filter(
+            atendido=True,
+            generado_en__date__gte=desde,
+            generado_en__date__lte=hasta,
+        )
+        .exclude(tipo="cliente")
+        .select_related("venta__punto_venta")
+    )
+
+    por_punto = {}
+    for t in tickets:
+        nombre = (
+            t.venta.punto_venta.nombre if t.venta.punto_venta else "Sin punto"
+        )
+        por_punto.setdefault(nombre, []).append(t)
+    filas_punto = [
+        {
+            "punto": nombre,
+            "pedidos": len(lista),
+            "preparacion": _promedio(t.minutos_preparacion() for t in lista),
+            "entrega": _promedio(t.minutos_hasta_entrega() for t in lista),
+            "total": _promedio(t.minutos_espera() for t in lista),
+        }
+        for nombre, lista in sorted(por_punto.items())
+    ]
+
+    ocupaciones = list(
+        OcupacionMesa.objects.filter(
+            fin__isnull=False,
+            inicio__date__gte=desde,
+            inicio__date__lte=hasta,
+        ).select_related("mesa")
+    )
+    por_mesa = {}
+    for o in ocupaciones:
+        por_mesa.setdefault(o.mesa.codigo, []).append(o.minutos)
+    filas_mesa = sorted(
+        (
+            {
+                "mesa": codigo,
+                "usos": len(minutos),
+                "promedio": _promedio(minutos),
+                "total": sum(minutos),
+            }
+            for codigo, minutos in por_mesa.items()
+        ),
+        key=lambda f: (-f["usos"], f["mesa"]),
+    )[:10]
+
+    return {
+        "pedidos": len(tickets),
+        "preparacion": _promedio(t.minutos_preparacion() for t in tickets),
+        "entrega": _promedio(t.minutos_hasta_entrega() for t in tickets),
+        "espera": _promedio(t.minutos_espera() for t in tickets),
+        "por_punto": filas_punto,
+        "usos_mesa": len(ocupaciones),
+        "mesa_promedio": _promedio(o.minutos for o in ocupaciones),
+        "por_mesa": filas_mesa,
+    }
+
+
+def _reporte_de_control(desde, hasta):
+    """Reporte de control para el administrador (REQ-24)."""
+    cierres = (
+        CierreCaja.objects.filter(
+            fecha__date__gte=desde,
+            fecha__date__lte=hasta,
+        )
+        .select_related("caja__usuario")
+        .order_by("-fecha")
+    )
+    anuladas = (
+        Venta.objects.filter(
+            estado="anulada",
+            fecha__date__gte=desde,
+            fecha__date__lte=hasta,
+        )
+        .select_related("usuario")
+        .order_by("-fecha")
+    )
+    consumo_interno = (
+        Venta.objects.filter(
+            estado="pagada",
+            medio_pago="interno",
+            fecha__date__gte=desde,
+            fecha__date__lte=hasta,
+        )
+        .values("cliente_interno__nombre", "cliente_interno__rut")
+        .annotate(cantidad=Count("id"), total=Sum("total"))
+        .order_by("-total")
+    )
+    convenios = (
+        Venta.objects.filter(
+            estado="pagada",
+            convenio__isnull=False,
+            fecha__date__gte=desde,
+            fecha__date__lte=hasta,
+        )
+        .values("convenio__nombre", "convenio__empresa")
+        .annotate(
+            cantidad=Count("id"),
+            total=Sum("total"),
+            descuento=Sum("descuento"),
+        )
+        .order_by("-cantidad")
+    )
+    precios_modificados = DetalleVenta.objects.filter(
+        venta__estado="pagada",
+        venta__fecha__date__gte=desde,
+        venta__fecha__date__lte=hasta,
+    ).exclude(precio=F("precio_original")).count()
+
+    return {
+        "cierres": cierres,
+        "cierres_con_diferencia": sum(1 for c in cierres if c.diferencia),
+        "suma_diferencias": sum(c.diferencia for c in cierres),
+        "anuladas": anuladas,
+        "total_anulado": sum(v.total for v in anuladas),
+        "consumo_interno": consumo_interno,
+        "convenios": convenios,
+        "precios_modificados": precios_modificados,
+    }
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 
 @requiere_grupo("Administrador")
 def historial(request):
+<<<<<<< HEAD
     usuario_filtro = request.GET.get("usuario", "").strip()
     texto_filtro = request.GET.get("q", "").strip()
 
@@ -1770,15 +2881,24 @@ def historial(request):
             | Q(detalle__icontains=texto_filtro)
         )
     acciones = acciones.order_by("-fecha")[:200]
+=======
+    acciones = HistorialAccion.objects.select_related(
+        "usuario"
+    ).order_by("-fecha")
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     return render(
         request,
         "ventas/historial.html",
+<<<<<<< HEAD
         {
             "acciones": acciones,
             "usuario_filtro": usuario_filtro,
             "texto_filtro": texto_filtro,
         },
+=======
+        {"acciones": _paginar(request, acciones)},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -1792,7 +2912,11 @@ def categorias(request):
     return render(
         request,
         "ventas/categorias.html",
+<<<<<<< HEAD
         {"categorias": Categoria.objects.all().order_by("nombre")},
+=======
+        {"categorias": _paginar(request, Categoria.objects.all().order_by("nombre"))},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -1894,7 +3018,11 @@ def administrar_productos(request):
     return render(
         request,
         "ventas/productos_admin.html",
+<<<<<<< HEAD
         {"productos": productos},
+=======
+        {"productos": _paginar(request, productos)},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -1990,8 +3118,13 @@ def puntos_venta(request):
         request,
         "ventas/puntos_venta.html",
         {
+<<<<<<< HEAD
             "puntos_venta": PuntoVenta.objects.all().order_by(
                 "nombre"
+=======
+            "puntos_venta": _paginar(
+                request, PuntoVenta.objects.all().order_by("nombre")
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             )
         },
     )
@@ -2091,7 +3224,11 @@ def administrar_mesas(request):
     return render(
         request,
         "ventas/mesas_admin.html",
+<<<<<<< HEAD
         {"mesas": Mesa.objects.all().order_by("codigo")},
+=======
+        {"mesas": _paginar(request, Mesa.objects.all().order_by("codigo"))},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -2213,7 +3350,11 @@ def menus(request):
     return render(
         request,
         "ventas/menus.html",
+<<<<<<< HEAD
         {"puntos": puntos, "punto": punto, "items": items},
+=======
+        {"puntos": puntos, "punto": punto, "items": _paginar(request, items)},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -2287,7 +3428,11 @@ def usuarios(request):
         request,
         "ventas/usuarios.html",
         {
+<<<<<<< HEAD
             "usuarios": lista,
+=======
+            "usuarios": _paginar(request, lista),
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             "grupos_disponibles": grupos_disponibles,
         },
     )
@@ -2439,6 +3584,18 @@ def cambiar_estado_usuario(request, usuario_id):
                 request,
                 "Estado del usuario actualizado.",
             )
+<<<<<<< HEAD
+=======
+            if not usuario.is_active and Caja.objects.filter(
+                usuario=usuario, abierta=True
+            ).exists():
+                messages.warning(
+                    request,
+                    f"{usuario.get_full_name() or usuario.username} tenía su caja "
+                    "abierta. Quedó abierta: la cerrarás tú, contando el "
+                    "efectivo, al cerrar la jornada.",
+                )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     return redirect("usuarios")
 
@@ -2454,8 +3611,13 @@ def clientes_internos(request):
         request,
         "ventas/clientes_internos.html",
         {
+<<<<<<< HEAD
             "clientes": ClienteInterno.objects.all().order_by(
                 "nombre"
+=======
+            "clientes": _paginar(
+                request, ClienteInterno.objects.all().order_by("nombre")
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             )
         },
     )
@@ -2527,7 +3689,11 @@ def convenios(request):
     return render(
         request,
         "ventas/convenios.html",
+<<<<<<< HEAD
         {"convenios": Convenio.objects.all().order_by("nombre")},
+=======
+        {"convenios": _paginar(request, Convenio.objects.all().order_by("nombre"))},
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     )
 
 
@@ -2646,9 +3812,18 @@ def comentarios(request):
         request,
         "ventas/comentarios.html",
         {
+<<<<<<< HEAD
             "comentarios": ObservacionProducto.objects.select_related(
                 "producto"
             ).order_by("producto__nombre", "texto")
+=======
+            "comentarios": _paginar(
+                request,
+                ObservacionProducto.objects.select_related(
+                    "producto"
+                ).order_by("producto__nombre", "texto"),
+            )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         },
     )
 
@@ -2770,8 +3945,13 @@ def impresoras(request):
         request,
         "ventas/impresoras.html",
         {
+<<<<<<< HEAD
             "impresoras": PuntoImpresion.objects.all().order_by(
                 "tipo"
+=======
+            "impresoras": _paginar(
+                request, PuntoImpresion.objects.all().order_by("tipo")
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             )
         },
     )
@@ -2898,4 +4078,8 @@ def error_500(request):
 
 
 def error_403(request, exception=None):
+<<<<<<< HEAD
     return render(request, "403.html", status=403)
+=======
+    return render(request, "403.html", status=403)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

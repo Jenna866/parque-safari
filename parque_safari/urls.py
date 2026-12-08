@@ -15,6 +15,14 @@ urlpatterns = [
         ),
         name="login",
     ),
+<<<<<<< HEAD
+=======
+    path(
+        "password_change/",
+        views.CambiarContrasenaView.as_view(),
+        name="password_change",
+    ),
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     path("", include("django.contrib.auth.urls")),
     path("", include("ventas.urls")),
 ]

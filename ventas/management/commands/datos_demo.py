@@ -417,10 +417,14 @@ class Command(BaseCommand):
             return
 
         hoy = timezone.localdate()
+<<<<<<< HEAD
         try:
             anio_anterior = hoy.replace(year=hoy.year - 1)
         except ValueError:
             anio_anterior = hoy.replace(year=hoy.year - 1, day=28)
+=======
+        anio_anterior = hoy.replace(year=hoy.year - 1)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
         jornada, _ = Jornada.objects.get_or_create(
             fecha=anio_anterior,
@@ -475,4 +479,8 @@ class Command(BaseCommand):
                 medio=medio,
                 monto_recibido=total,
                 vuelto=0,
+<<<<<<< HEAD
             )
+=======
+            )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

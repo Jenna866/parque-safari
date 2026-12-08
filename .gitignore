@@ -7,11 +7,17 @@ env/
 __pycache__/
 *.py[cod]
 *$py.class
+<<<<<<< HEAD
 .pytest_cache/
 
 # Base de datos local
 db.sqlite3
 db.sqlite3.backup
+=======
+
+# Base de datos local
+db.sqlite3
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 *.sqlite3
 
 # Variables de entorno (nunca subir claves)
@@ -22,12 +28,20 @@ staticfiles/
 
 # Registros y respaldos
 *.log
+<<<<<<< HEAD
 *.log.*
 *.bak
 backups/
 logs/
+=======
+*.bak
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 # Configuración del editor
 .vscode/
 .idea/
+<<<<<<< HEAD
 .DS_Store
+=======
+.DS_Store
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

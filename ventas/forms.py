@@ -2,8 +2,11 @@ from datetime import timedelta
 
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+<<<<<<< HEAD
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
+=======
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from django.utils import timezone
 from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
@@ -254,6 +257,7 @@ class UsuarioForm(forms.Form):
                 "password2",
                 "Las contraseñas no coinciden.",
             )
+<<<<<<< HEAD
         if clave1:
             usuario_tmp = User(
                 username=datos.get("username", ""),
@@ -266,6 +270,13 @@ class UsuarioForm(forms.Form):
             except forms.ValidationError as exc:
                 for mensaje in exc.messages:
                     self.add_error("password1", mensaje)
+=======
+        if clave1 and len(clave1) < 8:
+            self.add_error(
+                "password1",
+                "La contraseña debe tener al menos 8 caracteres.",
+            )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         return datos
 
     def _limpiar_nombre(self, campo):
@@ -625,6 +636,7 @@ class CierreCajaForm(forms.ModelForm):
             "observacion": forms.Textarea(
                 attrs={**ESTILO, "rows": 2}
             ),
+<<<<<<< HEAD
         }
 
     MAX_UNIDADES_DENOMINACION = 10000
@@ -679,3 +691,6 @@ class CambioContrasenaSeguroForm(PasswordChangeForm):
             attrs={**ESTILO, "autocomplete": "new-password"}
         ),
     )
+=======
+        }
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

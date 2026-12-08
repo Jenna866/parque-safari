@@ -234,6 +234,63 @@ class Mesa(models.Model):
             .first()
         )
 
+<<<<<<< HEAD
+=======
+    def ocupar(self):
+        """Marca la mesa como ocupada y abre su registro de ocupación.
+
+        Si ya estaba ocupada (otro pedido en la misma mesa), se mantiene
+        la hora de inicio original.
+        """
+        if self.estado == "ocupada" and self.fecha_ocupacion:
+            return
+        self.estado = "ocupada"
+        self.fecha_ocupacion = timezone.now()
+        self.save(update_fields=["estado", "fecha_ocupacion"])
+        OcupacionMesa.objects.create(mesa=self, inicio=self.fecha_ocupacion)
+
+    def liberar(self):
+        """Deja la mesa disponible y guarda cuánto tiempo estuvo en uso.
+
+        Devuelve los minutos de ocupación.
+        """
+        minutos = self.minutos_ocupada
+        ahora = timezone.now()
+        OcupacionMesa.objects.filter(mesa=self, fin__isnull=True).update(
+            fin=ahora
+        )
+        self.estado = "disponible"
+        self.fecha_ocupacion = None
+        self.save(update_fields=["estado", "fecha_ocupacion"])
+        return minutos
+
+
+class OcupacionMesa(models.Model):
+    """Cada uso de una mesa: desde que se ocupa hasta que se libera (REQ-19)."""
+
+    mesa = models.ForeignKey(
+        Mesa,
+        on_delete=models.PROTECT,
+        related_name="ocupaciones",
+    )
+    inicio = models.DateTimeField(db_index=True)
+    fin = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "ocupación de mesa"
+        verbose_name_plural = "ocupaciones de mesa"
+        ordering = ["-inicio"]
+
+    def __str__(self):
+        return f"Mesa {self.mesa_id} desde {self.inicio:%d-%m %H:%M}"
+
+    @property
+    def minutos(self):
+        if not self.fin:
+            return None
+        return int((self.fin - self.inicio).total_seconds() // 60)
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 # ===================================================================
 # JORNADA Y CAJA
@@ -275,6 +332,18 @@ class Jornada(models.Model):
             abierta=True,
         ).first()
 
+<<<<<<< HEAD
+=======
+    @classmethod
+    def pendiente_anterior(cls):
+        """Jornada de un día anterior que quedó sin cerrar (la más antigua)."""
+        return (
+            cls.objects.filter(abierta=True, fecha__lt=timezone.localdate())
+            .order_by("fecha")
+            .first()
+        )
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 class Caja(models.Model):
     """Caja chica individual de cada cajero (REQ-4)."""
@@ -309,6 +378,24 @@ class Caja(models.Model):
         return f"Caja de {self.usuario.username} - {self.jornada.fecha}"
 
     @classmethod
+<<<<<<< HEAD
+=======
+    def pendiente_de(cls, usuario):
+        """Caja del usuario que quedó abierta en una jornada anterior."""
+        return (
+            cls.objects.filter(
+                usuario=usuario,
+                abierta=True,
+                jornada__abierta=True,
+                jornada__fecha__lt=timezone.localdate(),
+            )
+            .select_related("jornada")
+            .order_by("jornada__fecha")
+            .first()
+        )
+
+    @classmethod
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     def activa_de(cls, usuario):
         jornada = Jornada.activa()
         if not jornada:
@@ -548,7 +635,11 @@ class Venta(models.Model):
         choices=ESTADOS,
         default="pagada",
     )
+<<<<<<< HEAD
     fecha = models.DateTimeField(auto_now_add=True)
+=======
+    fecha = models.DateTimeField(auto_now_add=True, db_index=True)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     anulada = models.BooleanField(default=False)
     motivo_anulacion = models.TextField(blank=True)
 
@@ -609,6 +700,18 @@ class DetalleVenta(models.Model):
     comentario = models.CharField(max_length=255, blank=True)
     entregado = models.BooleanField(default=False)
     fecha_entrega = models.DateTimeField(null=True, blank=True)
+<<<<<<< HEAD
+=======
+    # Ticket de cocina o barra en que salió esta línea. Permite agregar
+    # productos a un pedido abierto con un ticket nuevo solo para lo agregado.
+    ticket = models.ForeignKey(
+        "Ticket",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="lineas",
+    )
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
     class Meta:
         verbose_name = "detalle de venta"
@@ -667,7 +770,15 @@ class Ticket(models.Model):
         blank=True,
         related_name="tickets",
     )
+<<<<<<< HEAD
     generado_en = models.DateTimeField(auto_now_add=True)
+=======
+    generado_en = models.DateTimeField(auto_now_add=True, db_index=True)
+    # Paso 1: cocina o barra termina de preparar el pedido.
+    listo = models.BooleanField(default=False)
+    fecha_listo = models.DateTimeField(null=True, blank=True)
+    # Paso 2: el mesero o el cajero lo entrega al cliente.
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     atendido = models.BooleanField(default=False)
     fecha_atencion = models.DateTimeField(null=True, blank=True)
 
@@ -676,6 +787,7 @@ class Ticket(models.Model):
         verbose_name_plural = "tickets"
         ordering = ["-generado_en"]
 
+<<<<<<< HEAD
     def __str__(self):
         return f"Ticket {self.get_tipo_display()} - Venta {self.venta_id}"
 
@@ -685,6 +797,73 @@ class Ticket(models.Model):
         else:
             delta = self.fecha_atencion - self.generado_en
         return int(delta.total_seconds() // 60)
+=======
+    def productos(self):
+        """Líneas que debe preparar este ticket (cocina o barra)."""
+        if self.tipo not in ("cocina", "barra"):
+            return self.venta.detalles.all()
+        lineas = [d for d in self.venta.detalles.all() if d.ticket_id == self.id]
+        if lineas:
+            return lineas
+        # Tickets anteriores a este cambio: todas las líneas de su tipo.
+        tipo = "elaboracion" if self.tipo == "cocina" else "terminado"
+        return [
+            d for d in self.venta.detalles.all()
+            if d.ticket_id is None and d.producto.tipo == tipo
+        ]
+
+    def __str__(self):
+        return f"Ticket {self.get_tipo_display()} - Venta {self.venta_id}"
+
+    @property
+    def estado(self):
+        if self.atendido:
+            return "entregado"
+        if self.listo:
+            return "listo"
+        return "preparacion"
+
+    def minutos_espera(self):
+        """Minutos desde que se generó hasta la entrega (o hasta ahora)."""
+        fin = self.fecha_atencion or timezone.now()
+        return int((fin - self.generado_en).total_seconds() // 60)
+
+    def minutos_preparacion(self):
+        """Minutos que tardó cocina o barra en dejar el pedido listo."""
+        if not self.fecha_listo:
+            return None
+        return int((self.fecha_listo - self.generado_en).total_seconds() // 60)
+
+    def minutos_hasta_entrega(self):
+        """Minutos entre que el pedido estuvo listo y llegó al cliente."""
+        if not (self.fecha_listo and self.fecha_atencion):
+            return None
+        return int((self.fecha_atencion - self.fecha_listo).total_seconds() // 60)
+
+    def puede_marcar_listo(self, usuario):
+        """Cocina (cocina y barra) o el administrador."""
+        if self.listo or self.atendido or self.tipo == "cliente":
+            return False
+        return _tiene_rol(usuario, "Administrador", "Cocina")
+
+    def puede_entregar(self, usuario):
+        """Mesero si es pedido en mesa; cajero si es venta rápida."""
+        if not self.listo or self.atendido:
+            return False
+        if self.venta.mesa_id:
+            return _tiene_rol(usuario, "Administrador", "Mesero")
+        return _tiene_rol(usuario, "Administrador", "Cajero")
+
+
+def _tiene_rol(usuario, *roles):
+    if usuario.is_superuser:
+        return True
+    nombres = getattr(usuario, "_roles_cache", None)
+    if nombres is None:
+        nombres = set(usuario.groups.values_list("name", flat=True))
+        usuario._roles_cache = nombres
+    return bool(nombres & set(roles))
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 
 class PerfilUsuario(models.Model):

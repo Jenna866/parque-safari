@@ -4,16 +4,26 @@ from .models import Caja
 from .models import Categoria
 from .models import CierreCaja
 from .models import ClienteInterno
+<<<<<<< HEAD
+=======
+from .models import ObservacionProducto
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from .models import Convenio
 from .models import DetalleVenta
 from .models import HistorialAccion
 from .models import Jornada
 from .models import MenuProducto
 from .models import Mesa
+<<<<<<< HEAD
 from .models import MovimientoCaja
 from .models import ObservacionProducto
 from .models import Pago
 from .models import PerfilUsuario
+=======
+from .models import OcupacionMesa
+from .models import MovimientoCaja
+from .models import Pago
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 from .models import Producto
 from .models import PuntoImpresion
 from .models import PuntoVenta
@@ -60,8 +70,16 @@ class MesaAdmin(admin.ModelAdmin):
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
+<<<<<<< HEAD
     list_display = ("id", "venta", "tipo", "generado_en", "atendido")
     list_filter = ("tipo", "atendido")
+=======
+    list_display = (
+        "id", "venta", "tipo", "generado_en",
+        "listo", "fecha_listo", "atendido", "fecha_atencion",
+    )
+    list_filter = ("tipo", "listo", "atendido")
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 
 
 @admin.register(Caja)
@@ -87,6 +105,7 @@ class CierreCajaAdmin(admin.ModelAdmin):
     )
 
 
+<<<<<<< HEAD
 @admin.register(PerfilUsuario)
 class PerfilUsuarioAdmin(admin.ModelAdmin):
     list_display = ("usuario", "rut", "intentos_fallidos", "bloqueado_hasta")
@@ -113,6 +132,10 @@ class HistorialAccionAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Categoria)
+=======
+admin.site.register(Categoria)
+admin.site.register(OcupacionMesa)
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 admin.site.register(PuntoVenta)
 admin.site.register(PuntoImpresion)
 admin.site.register(MenuProducto)
@@ -122,7 +145,15 @@ admin.site.register(ClienteInterno)
 admin.site.register(Jornada)
 admin.site.register(MovimientoCaja)
 admin.site.register(Pago)
+<<<<<<< HEAD
 
 admin.site.site_header = "Parque Safari · Administración"
 admin.site.site_title = "Parque Safari"
 admin.site.index_title = "Módulos del sistema"
+=======
+admin.site.register(HistorialAccion)
+
+admin.site.site_header = "Parque Safari · Administración"
+admin.site.site_title = "Parque Safari"
+admin.site.index_title = "Módulos del sistema"
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a

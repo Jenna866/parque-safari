@@ -7,7 +7,11 @@
     <title>{% block titulo %}Parque Safari{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+<<<<<<< HEAD
     <link rel="stylesheet" href="{% static 'css/safari.css' %}?v=3">
+=======
+    <link rel="stylesheet" href="{% static 'css/safari.css' %}?v=9">
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
 </head>
 <body>
 {% with ruta=request.resolver_match.url_name %}
@@ -110,7 +114,11 @@
                 <h1>Parque Safari · Punto de venta</h1>
             </div>
             <div class="topbar__actions">
+<<<<<<< HEAD
                 <a href="{% url 'mi_perfil' %}" class="user-pill text-decoration-none" title="Mi perfil y contraseña">
+=======
+                <a class="user-pill" href="{% url 'password_change' %}" title="Cambiar mi contraseña">
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
                     <span class="user-pill__avatar">
                         {% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
                     </span>
@@ -134,6 +142,36 @@
         </header>
 
         <div class="page page-transition">
+<<<<<<< HEAD
+=======
+            {% if jornada_pendiente %}
+            <div class="alert alert-warning mb-4 aviso-jornada" role="status">
+                <div>
+                    <strong>La jornada del {{ jornada_pendiente.fecha|date:"d-m-Y" }} no se cerró.</strong>
+                    {% if es_admin %}
+                        Ciérrala para que hoy se puedan abrir las cajas.
+                        {% for aviso in avisos_jornada %}
+                            <br><small>{{ aviso.usuario.get_full_name|default:aviso.usuario.username }}
+                            avisó el {{ aviso.fecha|date:"d-m" }} a las {{ aviso.fecha|date:"H:i" }}.</small>
+                        {% endfor %}
+                    {% elif mi_aviso_jornada %}
+                        Ya avisaste al administrador a las {{ mi_aviso_jornada.fecha|date:"H:i" }}.
+                        Cuando la cierre, podrás abrir tu caja.
+                    {% else %}
+                        Mientras no se cierre, no se pueden abrir cajas.
+                    {% endif %}
+                </div>
+                {% if es_admin %}
+                    <a href="{% url 'cerrar_jornada' %}" class="button">Cerrar jornada del {{ jornada_pendiente.fecha|date:"d-m" }}</a>
+                {% elif not mi_aviso_jornada %}
+                    <form method="post" action="{% url 'avisar_jornada_pendiente' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="button">Avisar al administrador</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% endif %}
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             {% if messages %}
             <div class="messages mb-4">
                 {% for message in messages %}
@@ -150,7 +188,11 @@
         </div>
 
         <footer class="pie no-imprimir">
+<<<<<<< HEAD
             Parque Safari · Sistema de ventas · TIHV43 Proyecto Integrado
+=======
+            Parque Safari · Prototipo académico TIHV43 · Proyecto Integrado
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         </footer>
     </main>
 </div>

@@ -1,0 +1,75 @@
+{% load formato %}
+<div class="table-responsive">
+<table class="table table-sm align-middle cajas-por-cerrar">
+    <thead>
+        <tr>
+            <th>Cajero</th>
+            <th class="text-end">Monto inicial</th>
+            <th class="text-end">Ventas en efectivo</th>
+            <th class="text-end">Ingresos − retiros</th>
+            <th class="text-end">Debería haber</th>
+            <th style="min-width: 160px">Efectivo contado</th>
+            <th>Resultado</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for c in cajas_pendientes %}
+        <tr>
+            <td>
+                {{ c.usuario.get_full_name|default:c.usuario.username }}
+                <div class="small text-muted">
+                    Abrió a las {{ c.fecha_apertura|date:"H:i" }}{% if c.otros_medios %} · tarjeta e interno: {{ c.otros_medios|pesos }} (no va en la caja){% endif %}
+                </div>
+            </td>
+            <td class="text-end">{{ c.monto_inicial|pesos }}</td>
+            <td class="text-end">
+                {{ c.efectivo_ventas|pesos }}
+                <div class="small text-muted">{{ c.ventas_efectivo }} venta{{ c.ventas_efectivo|pluralize }}</div>
+            </td>
+            <td class="text-end">{{ c.movimientos_neto|pesos }}</td>
+            <td class="text-end"><strong>{{ c.esperado|pesos }}</strong></td>
+            <td>
+                <input type="text" inputmode="numeric" class="form-control js-contado"
+                       name="contado_{{ c.id }}" data-esperado="{{ c.esperado }}"
+                       placeholder="Ej: {{ c.esperado }}" required>
+            </td>
+            <td class="js-resultado small text-muted">Escribe lo contado</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<p class="small text-muted">
+    Se cuenta el dinero que hay en el cajón. Los pedidos sin pagar no se suman:
+    ese dinero nunca entró a la caja. La diferencia queda en
+    Reportes → Reporte de control.
+</p>
+<script>
+(function () {
+    function pesos(n) { return "$" + Math.abs(n).toLocaleString("es-CL"); }
+    document.querySelectorAll(".cajas-por-cerrar .js-contado").forEach(function (campo) {
+        var celda = campo.closest("tr").querySelector(".js-resultado");
+        function revisar() {
+            var limpio = campo.value.replace(/[^0-9]/g, "");
+            if (!limpio) {
+                celda.textContent = "Escribe lo contado";
+                celda.className = "js-resultado small text-muted";
+                return;
+            }
+            var diferencia = Number(limpio) - Number(campo.dataset.esperado);
+            if (diferencia === 0) {
+                celda.textContent = "Cuadra";
+                celda.className = "js-resultado small fw-bold text-success";
+            } else if (diferencia < 0) {
+                celda.textContent = "Faltan " + pesos(diferencia);
+                celda.className = "js-resultado small fw-bold text-danger";
+            } else {
+                celda.textContent = "Sobran " + pesos(diferencia);
+                celda.className = "js-resultado small fw-bold text-warning-emphasis";
+            }
+        }
+        campo.addEventListener("input", revisar);
+        revisar();
+    });
+})();
+</script>

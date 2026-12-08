@@ -36,10 +36,14 @@
     const selectMesa = document.getElementById("mesa");
     const formulario = document.getElementById("form-venta");
 
+<<<<<<< HEAD
     function formatoCLP(valor) {
         return "$" + Number(valor).toLocaleString("es-CL");
     }
 
+=======
+    // Evita que el nombre de un producto se interprete como HTML (XSS).
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     function escaparHTML(texto) {
         return String(texto)
             .replace(/&/g, "&amp;")
@@ -49,12 +53,23 @@
             .replace(/'/g, "&#39;");
     }
 
+<<<<<<< HEAD
+=======
+    function formatoCLP(valor) {
+        return "$" + Number(valor).toLocaleString("es-CL");
+    }
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
     function descuentoActual(subtotal) {
         if (!selectConvenio || !selectConvenio.value) {
             return 0;
         }
         const opcion = selectConvenio.selectedOptions[0];
         const porcentaje = Number(opcion.dataset.descuento || 0);
+<<<<<<< HEAD
+=======
+        // Igual que el servidor: los decimales del descuento se descartan.
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         return Math.floor((subtotal * porcentaje) / 100);
     }
 
@@ -88,6 +103,24 @@
         campoDescuento.textContent = "- " + formatoCLP(descuento);
         campoTotal.textContent = formatoCLP(total);
 
+<<<<<<< HEAD
+=======
+        // Total repetido en el botón de confirmar y en la barra inferior
+        // (pantallas angostas), para no tener que bajar hasta el detalle.
+        document.querySelectorAll(".js-total-pedido").forEach(function (el) {
+            el.textContent = formatoCLP(total);
+        });
+        let unidades = 0;
+        carrito.forEach(function (linea) { unidades += linea.cantidad; });
+        document.querySelectorAll(".js-unidades-pedido").forEach(function (el) {
+            el.textContent = unidades + (unidades === 1 ? " producto" : " productos");
+        });
+        const barra = document.getElementById("barra-pedido");
+        if (barra) {
+            barra.classList.toggle("is-visible", unidades > 0);
+        }
+
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
         const recibido = Number(campoRecibido ? campoRecibido.value : 0);
         if (campoVuelto) {
             campoVuelto.textContent = formatoCLP(
@@ -343,6 +376,7 @@
             }
 
             const tipoMesa = document.querySelector(
+<<<<<<< HEAD
                 'input[name="tipo"]:checked'
             );
 
@@ -350,9 +384,63 @@
                 (!selectMesa || !selectMesa.value)) {
                 evento.preventDefault();
                 window.alert("Selecciona la mesa del pedido.");
+=======
+                'input[name="tipo"]:checked, input[name="tipo"][type="hidden"]'
+            );
+
+            // Al agregar a un pedido abierto, la mesa ya está definida.
+            const agregando = formulario.querySelector('[name="agregar_a"]');
+
+            if (!agregando && tipoMesa && tipoMesa.value === "mesa" &&
+                (!selectMesa || !selectMesa.value)) {
+                evento.preventDefault();
+                window.alert("Escribe o elige la mesa del pedido.");
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
             }
         });
     }
 
+<<<<<<< HEAD
     pintar();
 })();
+=======
+    // Si el servidor rechazó la venta (por ejemplo, la mesa ya no estaba
+    // libre), se recupera el carrito para no tener que armarlo de nuevo.
+    const datosIniciales = document.getElementById("carrito-inicial");
+    if (datosIniciales) {
+        try {
+            let lineas = JSON.parse(datosIniciales.textContent);
+            if (typeof lineas === "string") {
+                lineas = JSON.parse(lineas);
+            }
+            (Array.isArray(lineas) ? lineas : []).forEach(function (linea) {
+                const boton = contenedor.querySelector(
+                    '.btn-producto[data-id="' + String(linea.id) + '"]'
+                );
+                if (!boton) {
+                    return;
+                }
+                carrito.set(String(linea.id), {
+                    id: String(linea.id),
+                    nombre: boton.dataset.nombre,
+                    precio: Number(linea.precio) || Number(boton.dataset.precio),
+                    tipo: boton.dataset.tipo,
+                    cantidad: Math.min(99, Math.max(1, Number(linea.cantidad) || 1)),
+                    comentario: linea.comentario || "",
+                });
+            });
+        } catch (error) {
+            /* carrito vacío */
+        }
+    }
+
+    // La barra inferior se mueve al <body>: dentro de la página animada,
+    // «position: fixed» quedaría relativo al contenedor y no a la ventana.
+    const barraPedido = document.getElementById("barra-pedido");
+    if (barraPedido) {
+        document.body.appendChild(barraPedido);
+    }
+
+    pintar();
+})();
+>>>>>>> a43aa4377ce1510f3fe21045374ed08047fd832a
