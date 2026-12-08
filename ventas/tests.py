@@ -556,9 +556,10 @@ class PruebasDeRendimiento(BaseDePruebas):
                 estado="pagada",
             )
 
-        # 15 consultas fijas: incluye la verificación del rol del usuario y
-        # la revisión de jornadas o cajas de un día anterior sin cerrar.
-        with self.assertNumQueries(15):
+        # 16 consultas fijas: incluye la verificación del rol del usuario,
+        # la revisión de jornadas o cajas de un día anterior sin cerrar y el
+        # conteo por estado de los botones de filtro (una sola consulta).
+        with self.assertNumQueries(16):
             self.cliente.get(reverse("ventas_jornada"))
 
 
@@ -1982,6 +1983,17 @@ class PruebasFiltroVentasDelDia(BaseEvaluacion3):
 
         respuesta = cliente.get(url + "?q=NO-EXISTE")
         self.assertContains(respuesta, "No hay ventas que coincidan con el filtro.")
+
+    def test_botones_por_estado_con_cantidad_filtran_con_un_toque(self):
+        self.vender()
+        self.vender(tipo="mesa", mesa=Mesa.objects.create(codigo="H6"))
+        respuesta = self.como(self.cajero).get(reverse("ventas_jornada"))
+        self.assertContains(respuesta, 'href="?estado=abierta"')
+        self.assertContains(respuesta, 'href="?estado=anulada"')
+        self.assertEqual(
+            [(n, c) for _, n, c in respuesta.context["botones_estado"]],
+            [("Todas", 2), ("Pagadas", 1), ("Por cobrar", 1), ("Anuladas", 0)],
+        )
 
     def test_estado_invalido_no_filtra(self):
         venta = self.vender()

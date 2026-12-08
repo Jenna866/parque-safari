@@ -1264,12 +1264,18 @@ def ventas_jornada(request):
     folio_filtro = request.GET.get("q", "").strip()
 
     ventas = Venta.objects.none()
+    por_estado = {}
     if jornada:
         ventas = (
             Venta.objects.filter(jornada=jornada)
             .select_related("usuario", "mesa", "punto_venta")
             .prefetch_related("detalles__producto")
             .order_by("-fecha")
+        )
+        # Cantidad por estado para los botones de filtro (un toque filtra).
+        por_estado = dict(
+            Venta.objects.filter(jornada=jornada)
+            .order_by().values_list("estado").annotate(n=Count("id"))
         )
         if estado_filtro in ("pagada", "abierta", "anulada"):
             ventas = ventas.filter(estado=estado_filtro)
@@ -1284,6 +1290,12 @@ def ventas_jornada(request):
             "jornada": jornada,
             "estado_filtro": estado_filtro,
             "folio_filtro": folio_filtro,
+            "botones_estado": [
+                ("", "Todas", sum(por_estado.values())),
+                ("pagada", "Pagadas", por_estado.get("pagada", 0)),
+                ("abierta", "Por cobrar", por_estado.get("abierta", 0)),
+                ("anulada", "Anuladas", por_estado.get("anulada", 0)),
+            ],
         },
     )
 

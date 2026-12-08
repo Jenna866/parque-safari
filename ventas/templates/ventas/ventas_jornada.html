@@ -19,30 +19,26 @@
     </a>
 </div>
 
-<form method="get" class="tarjeta p-3 mb-3">
-    <div class="row g-2 align-items-end">
-        <div class="col-12 col-md-4">
-            <label for="filtro-q" class="form-label small mb-1">Buscar por folio</label>
+<div class="tarjeta p-3 mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        {% for valor, nombre, cantidad in botones_estado %}
+            <a href="?{% if valor %}estado={{ valor }}{% endif %}{% if folio_filtro %}{% if valor %}&amp;{% endif %}q={{ folio_filtro|urlencode }}{% endif %}"
+               class="btn {% if estado_filtro == valor %}btn-safari{% else %}btn-outline-secondary{% endif %}"
+               {% if estado_filtro == valor %}aria-current="true"{% endif %}>
+                {{ nombre }} <span class="badge {% if estado_filtro == valor %}bg-light text-dark{% else %}bg-secondary{% endif %} ms-1">{{ cantidad }}</span>
+            </a>
+        {% endfor %}
+        <form method="get" class="ms-md-auto d-flex gap-2" role="search">
+            {% if estado_filtro %}<input type="hidden" name="estado" value="{{ estado_filtro }}">{% endif %}
+            <label for="filtro-q" class="visually-hidden">Buscar por folio</label>
             <input type="search" id="filtro-q" name="q" value="{{ folio_filtro }}"
-                   class="form-control" placeholder="Ej.: V-000001">
-        </div>
-        <div class="col-12 col-md-4">
-            <label for="filtro-estado" class="form-label small mb-1">Estado</label>
-            <select id="filtro-estado" name="estado" class="form-select">
-                <option value="">Todos</option>
-                <option value="pagada" {% if estado_filtro == "pagada" %}selected{% endif %}>Pagada</option>
-                <option value="abierta" {% if estado_filtro == "abierta" %}selected{% endif %}>Por cobrar</option>
-                <option value="anulada" {% if estado_filtro == "anulada" %}selected{% endif %}>Anulada</option>
-            </select>
-        </div>
-        <div class="col-12 col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-safari">Filtrar</button>
-            {% if estado_filtro or folio_filtro %}
-                <a href="{% url 'ventas_jornada' %}" class="btn btn-outline-secondary">Limpiar</a>
+                   class="form-control" placeholder="Buscar folio y Enter">
+            {% if folio_filtro %}
+                <a href="?{% if estado_filtro %}estado={{ estado_filtro }}{% endif %}" class="btn btn-outline-secondary">Limpiar</a>
             {% endif %}
-        </div>
+        </form>
     </div>
-</form>
+</div>
 
 <div class="tarjeta p-3">
     <div class="table-responsive">
