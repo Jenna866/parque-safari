@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mesas · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+        <span class="section-tag">Restaurante</span>
+        <h2>Mapa de mesas</h2>
+        <p>Estado de las mesas A1 a H7. Las mesas ocupadas muestran el tiempo que llevan en uso.</p>
+    </div>
+    <div class="page-head__actions">
+        <a class="button" href="{% url 'nueva_venta' %}">{% icono "mas" %} Nueva venta</a>
+    </div>
+</div>
+
+<div class="table-toolbar">
+    <div class="legend">
+        <span><i class="available"></i> Disponible <b>{{ mesas_libres }}</b></span>
+        <span><i class="occupied"></i> Ocupada <b>{{ mesas_ocupadas }}</b></span>
+        <span><i class="disabled"></i> Deshabilitada</span>
+    </div>
+    <span class="last-update">{% icono "reloj" 18 %} Actualizado {% now "H:i" %}</span>
+</div>
+
+<div class="table-map mb-4">
+    {% for letra, mesas_fila in filas %}
+        {% for mesa in mesas_fila %}
+            {% if not mesa.habilitada or mesa.estado == "deshabilitada" %}
+                <div class="table-seat table-seat--disabled">
+                    <span>Mesa</span>
+                    <strong>{{ mesa.codigo }}</strong>
+                    <small>Fuera de uso</small>
+                </div>
+            {% elif mesa.estado == "ocupada" %}
+                <div class="table-seat table-seat--occupied">
+                    <span>Mesa</span>
+                    <strong>{{ mesa.codigo }}</strong>
+                    <small>{{ mesa.minutos_ocupada }} min</small>
+                </div>
+            {% else %}
+                <div class="table-seat table-seat--available">
+                    <span>Mesa</span>
+                    <strong>{{ mesa.codigo }}</strong>
+                    <small>Disponible</small>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-7">
+        <div class="panel h-100">
+            <div class="panel__head">
+                <div>
+                    <span>Por cobrar</span>
+                    <h3>Pedidos abiertos</h3>
+                </div>
+                <span class="status status--warning">{{ ventas_abiertas|length }} pendientes</span>
+            </div>
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Venta</th>
+                            <th>Mesa</th>
+                            <th>Total</th>
+                            <th>Hora</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venta in ventas_abiertas %}
+                        <tr>
+                            <td><strong>{{ venta.codigo }}</strong></td>
+                            <td>{% if venta.mesa %}{{ venta.mesa.codigo }}{% else %}—{% endif %}</td>
+                            <td class="money-cell">{{ venta.total|pesos }}</td>
+                            <td>{{ venta.fecha|date:"H:i" }}</td>
+                            <td class="text-end text-nowrap">
+                                {% if es_admin or es_cajero %}
+                                <a href="{% url 'cobrar_venta' venta.id %}" class="btn btn-sm btn-safari">Cobrar</a>
+                                {% endif %}
+                                <a href="{% url 'trasladar_venta' venta.id %}" class="btn btn-sm btn-outline-secondary">Trasladar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-muted">No hay pedidos pendientes de cobro.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="panel h-100">
+            <div class="panel__head">
+                <div>
+                    <span>Fin de la atención</span>
+                    <h3>Liberar mesa</h3>
+                </div>
+            </div>
+            <p class="text-muted small">
+                Libera la mesa cuando los clientes se retiren. Si la mesa
+                tiene un pedido sin cobrar, primero debe cobrarse.
+            </p>
+            <div class="liberar-grid">
+                {% for letra, mesas_fila in filas %}
+                    {% for mesa in mesas_fila %}
+                        {% if mesa.estado == "ocupada" %}
+                            <form method="post" action="{% url 'liberar_mesa' mesa.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    {{ mesa.codigo }} · {{ mesa.minutos_ocupada }} min
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endfor %}
+                {% empty %}
+                {% endfor %}
+            </div>
+            {% if not mesas_ocupadas %}
+                <p class="text-muted mb-0">No hay mesas ocupadas.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

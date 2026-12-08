@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cobrar pedido {{ venta.codigo }}{% endblock %}
+
+{% block scripts %}
+<script>
+    // Descuento por convenio, vuelto en vivo y campos según medio de pago.
+    (function () {
+        var medio = document.getElementById("medio_pago");
+        var convenio = document.getElementById("convenio");
+        var bloqueEfectivo = document.getElementById("bloque-efectivo");
+        var bloqueInterno = document.getElementById("bloque-interno");
+        var recibido = document.getElementById("monto_recibido");
+        var vuelto = document.getElementById("vuelto");
+        var textoDescuento = document.getElementById("cobro-descuento");
+        var textoTotal = document.getElementById("cobro-total");
+        var subtotal = Number(recibido.dataset.subtotal);
+        var descuentoBase = Number(recibido.dataset.descuento || 0);
+
+        function pesos(n) { return "$" + Number(n).toLocaleString("es-CL"); }
+
+        function totalActual() {
+            var desc = descuentoBase;
+            if (convenio && convenio.value) {
+                var pct = Number(convenio.selectedOptions[0].dataset.descuento || 0);
+                desc = Math.floor((subtotal * pct) / 100);
+            }
+            if (textoDescuento) {
+                textoDescuento.textContent = "- " + pesos(desc);
+            }
+            var total = subtotal - desc;
+            if (textoTotal) {
+                textoTotal.textContent = pesos(total);
+            }
+            return total;
+        }
+
+        function calcular() {
+            var total = totalActual();
+            var monto = Number(recibido.value || 0);
+            vuelto.textContent = pesos(Math.max(monto - total, 0));
+            vuelto.classList.toggle("text-danger", recibido.value !== "" && monto < total);
+        }
+
+        function ajustar() {
+            bloqueEfectivo.classList.toggle("d-none", medio.value !== "efectivo");
+            if (bloqueInterno) {
+                bloqueInterno.classList.toggle("d-none", medio.value !== "interno");
+            }
+        }
+
+        recibido.addEventListener("input", calcular);
+        medio.addEventListener("change", ajustar);
+        if (convenio) {
+            convenio.addEventListener("change", calcular);
+        }
+        calcular();
+        ajustar();
+    })();
+</script>
+{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+        <div class="tarjeta p-4">
+            <h1 class="h4 mb-1">Cobrar pedido {{ venta.codigo }}</h1>
+            <p class="text-muted">
+                {% if venta.mesa %}Mesa {{ venta.mesa.codigo }} · {% endif %}
+                {{ venta.get_tipo_display }} ·
+                {{ venta.fecha|date:"d-m-Y H:i" }}
+            </p>
+
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Cant.</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in venta.detalles.all %}
+                    <tr>
+                        <td>
+                            {{ d.producto.nombre }}
+                            {% if d.comentario %}
+                                <div class="small text-danger">» {{ d.comentario }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">{{ d.cantidad }}</td>
+                        <td class="text-end">{{ d.precio|pesos }}</td>
+                        <td class="text-end">{{ d.subtotal|pesos }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-end">Subtotal</th>
+                        <th class="text-end">{{ venta.subtotal|pesos }}</th>
+                    </tr>
+                    <tr class="text-danger">
+                        <th colspan="3" class="text-end">Descuento convenio</th>
+                        <th class="text-end" id="cobro-descuento">- {{ venta.descuento|pesos }}</th>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-end">Total a pagar</th>
+                        <th class="text-end fs-5" id="cobro-total">{{ venta.total|pesos }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    {% if not venta.convenio %}
+                    <div class="col-12">
+                        <label for="convenio" class="form-label">
+                            Convenio (opcional)
+                        </label>
+                        <select name="convenio" id="convenio" class="form-select">
+                            <option value="" data-descuento="0">Sin convenio</option>
+                            {% for c in convenios %}
+                                <option value="{{ c.id }}" data-descuento="{{ c.descuento }}">
+                                    {{ c.nombre }} ({{ c.descuento }}%)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="col-12 col-md-6">
+                        <label for="medio_pago" class="form-label">
+                            Medio de pago
+                        </label>
+                        <select name="medio_pago" id="medio_pago"
+                                class="form-select">
+                            <option value="efectivo">Efectivo</option>
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="interno">Consumo interno</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6" id="bloque-efectivo">
+                        <label for="monto_recibido" class="form-label">
+                            Efectivo recibido
+                        </label>
+                        <input type="number" name="monto_recibido"
+                               id="monto_recibido" class="form-control"
+                               min="0" step="100" placeholder="¿Con cuánto paga el cliente?"
+                               inputmode="numeric"
+                               data-subtotal="{{ venta.subtotal }}"
+                               data-descuento="{{ venta.descuento }}"
+                               data-total="{{ venta.total }}">
+                        <div class="d-flex justify-content-between mt-1">
+                            <span class="text-muted">Vuelto</span>
+                            <strong id="vuelto">$0</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-none" id="bloque-interno">
+                        <label for="cliente_interno" class="form-label">
+                            Trabajador (solo consumo interno)
+                        </label>
+                        <select name="cliente_interno" id="cliente_interno"
+                                class="form-select">
+                            <option value="">Seleccionar…</option>
+                            {% for c in clientes %}
+                                <option value="{{ c.id }}">
+                                    {{ c.nombre }} · {{ c.rut }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                {% if venta.mesa %}
+                <div class="mt-3">
+                    <label class="form-label fw-bold">
+                        ¿Liberar la mesa {{ venta.mesa.codigo }} al cobrar?
+                    </label>
+                    <div class="d-flex gap-2">
+                        <input type="radio" class="btn-check" name="liberar_mesa"
+                               id="liberar-si" value="si" checked>
+                        <label class="btn btn-outline-secondary w-50" for="liberar-si">
+                            Sí, los clientes se van
+                        </label>
+                        <input type="radio" class="btn-check" name="liberar_mesa"
+                               id="liberar-no" value="no">
+                        <label class="btn btn-outline-secondary w-50" for="liberar-no">
+                            No, siguen en la mesa
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-safari btn-lg">
+                        Confirmar cobro
+                    </button>
+                    <a href="{% url 'mesas' %}"
+                       class="btn btn-outline-secondary btn-lg">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

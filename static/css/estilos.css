@@ -1,0 +1,411 @@
+/* ==================================================================
+   Parque Safari - hoja de estilos del prototipo
+   Pantalla táctil Full HD (1920 x 1080) con Bootstrap 5.3.8
+   ================================================================== */
+
+:root {
+    --safari-verde: #1f6f43;
+    --safari-verde-oscuro: #164f30;
+    --safari-arena: #f5efe3;
+    --safari-tierra: #8c5a2b;
+    --safari-alerta: #b3261e;
+    --safari-ok: #2e7d32;
+}
+
+body {
+    background-color: var(--safari-arena);
+    font-size: 1.05rem;
+    min-height: 100vh;
+}
+
+/* ------------------------------------------------------------------
+   Encabezado y menú
+   ------------------------------------------------------------------ */
+
+.barra-superior {
+    background-color: var(--safari-verde);
+    color: #ffffff;
+}
+
+.barra-superior .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    font-size: 1.35rem;
+}
+
+.barra-superior .nav-link {
+    color: #eaf5ee;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+.barra-superior .nav-link:hover,
+.barra-superior .nav-link:focus {
+    background-color: var(--safari-verde-oscuro);
+    color: #ffffff;
+}
+
+.barra-superior .nav-link.activo {
+    background-color: #ffffff;
+    color: var(--safari-verde-oscuro);
+}
+
+.estado-sesion {
+    font-size: 0.9rem;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 2rem;
+    padding: 0.4rem 0.9rem;
+}
+
+/* ------------------------------------------------------------------
+   Botones táctiles: mínimo 48 px de alto (REQ-26)
+   ------------------------------------------------------------------ */
+
+.btn {
+    min-height: 48px;
+    border-radius: 0.65rem;
+    font-weight: 600;
+}
+
+.btn-lg {
+    min-height: 64px;
+    font-size: 1.15rem;
+}
+
+.btn-safari {
+    background-color: var(--safari-verde);
+    border-color: var(--safari-verde);
+    color: #ffffff;
+}
+
+.btn-safari:hover,
+.btn-safari:focus {
+    background-color: var(--safari-verde-oscuro);
+    border-color: var(--safari-verde-oscuro);
+    color: #ffffff;
+}
+
+.btn-producto {
+    min-height: 96px;
+    text-align: left;
+    white-space: normal;
+    background-color: #ffffff;
+    border: 2px solid #dcd3c2;
+    color: #2b2b2b;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.btn-producto:hover,
+.btn-producto:focus {
+    border-color: var(--safari-verde);
+    background-color: #f0f8f2;
+}
+
+.btn-producto .nombre {
+    font-size: 1.05rem;
+    font-weight: 700;
+    display: block;
+}
+
+.btn-producto .precio {
+    font-size: 1.1rem;
+    color: var(--safari-verde-oscuro);
+    font-weight: 700;
+}
+
+.btn-producto .tipo {
+    font-size: 0.8rem;
+    color: #6b6b6b;
+}
+
+/* ------------------------------------------------------------------
+   Tarjetas y paneles
+   ------------------------------------------------------------------ */
+
+.tarjeta {
+    background-color: #ffffff;
+    border: 1px solid #e3dbcb;
+    border-radius: 0.9rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.tarjeta-titulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--safari-verde-oscuro);
+    border-bottom: 1px solid #ece4d6;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.9rem;
+}
+
+.kpi {
+    background-color: #ffffff;
+    border-left: 6px solid var(--safari-verde);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    height: 100%;
+}
+
+.kpi .valor {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--safari-verde-oscuro);
+    line-height: 1.1;
+}
+
+.kpi .etiqueta {
+    font-size: 0.9rem;
+    color: #6b6b6b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+/* ------------------------------------------------------------------
+   Carrito de la venta
+   ------------------------------------------------------------------ */
+
+.panel-carrito {
+    position: sticky;
+    top: 1rem;
+}
+
+.linea-carrito {
+    border-bottom: 1px dashed #e0d7c6;
+    padding: 0.55rem 0;
+}
+
+.linea-carrito:last-child {
+    border-bottom: none;
+}
+
+.total-venta {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--safari-verde-oscuro);
+}
+
+.cantidad-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.cantidad-control .btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.cantidad-control input {
+    width: 64px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* ------------------------------------------------------------------
+   Mesas
+   ------------------------------------------------------------------ */
+
+.mesa {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 84px;
+    border-radius: 0.8rem;
+    border: 2px solid transparent;
+    font-weight: 700;
+    text-decoration: none;
+    color: #2b2b2b;
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.mesa .codigo {
+    font-size: 1.35rem;
+}
+
+.mesa .detalle {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.mesa.disponible {
+    border-color: #a5d6a7;
+}
+
+.mesa.ocupada {
+    background-color: #ffe8cc;
+    border-color: #f0a04b;
+}
+
+.mesa.deshabilitada {
+    background-color: #eceff1;
+    color: #90a4ae;
+    border-color: #cfd8dc;
+}
+
+.mesa:hover {
+    transform: translateY(-2px);
+}
+
+.leyenda-mesa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    margin-right: 1rem;
+}
+
+.leyenda-color {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* ------------------------------------------------------------------
+   Tickets
+   ------------------------------------------------------------------ */
+
+.ticket {
+    border: 1px dashed #9e9e9e;
+    border-radius: 0.5rem;
+    background-color: #ffffff;
+    font-family: "Courier New", monospace;
+    font-size: 0.95rem;
+    padding: 1rem;
+}
+
+.ticket-cocina {
+    border-left: 8px solid #c62828;
+}
+
+.ticket-barra {
+    border-left: 8px solid #1565c0;
+}
+
+.ticket-cliente {
+    border-left: 8px solid var(--safari-verde);
+}
+
+.ticket .encabezado {
+    text-align: center;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.ticket .comentario {
+    font-style: italic;
+    color: #b3261e;
+}
+
+/* ------------------------------------------------------------------
+   Tablas
+   ------------------------------------------------------------------ */
+
+.table thead th {
+    background-color: #eef4ef;
+    color: var(--safari-verde-oscuro);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}
+
+/* ------------------------------------------------------------------
+   Mensajes
+   ------------------------------------------------------------------ */
+
+.mensajes .alert {
+    border-radius: 0.75rem;
+    font-weight: 500;
+}
+
+/* ------------------------------------------------------------------
+   Cuadratura de caja
+   ------------------------------------------------------------------ */
+
+.conteo {
+    text-align: right;
+    font-weight: 700;
+}
+
+.fila-conteo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed #e0d7c6;
+}
+
+.fila-conteo .denominacion {
+    font-weight: 600;
+    min-width: 130px;
+}
+
+.diferencia-ok {
+    color: var(--safari-ok);
+    font-weight: 700;
+}
+
+.diferencia-mala {
+    color: var(--safari-alerta);
+    font-weight: 700;
+}
+
+/* ------------------------------------------------------------------
+   Impresión de tickets (REQ-11)
+   ------------------------------------------------------------------ */
+
+@media print {
+    .barra-superior,
+    .no-imprimir,
+    .mensajes,
+    footer {
+        display: none !important;
+    }
+
+    body {
+        background-color: #ffffff;
+    }
+
+    .ticket,
+    .tarjeta {
+        box-shadow: none;
+        border: none;
+    }
+
+    @page {
+        margin: 8mm;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Adaptabilidad (REQ-26): pantallas menores a 1080p
+   ------------------------------------------------------------------ */
+
+@media (max-width: 1400px) {
+    .btn-producto {
+        min-height: 84px;
+    }
+
+    .total-venta {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .panel-carrito {
+        position: static;
+    }
+}

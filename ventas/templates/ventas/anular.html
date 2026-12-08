@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block titulo %}Anular venta {{ venta.codigo }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="tarjeta p-4">
+            <h1 class="h4 mb-3">Anular venta {{ venta.codigo }}</h1>
+
+            <div class="alert alert-danger">
+                Esta acción no se puede deshacer. La venta quedará
+                registrada como anulada y el hecho se guardará en el
+                historial de acciones.
+            </div>
+
+            <ul class="list-unstyled mb-3">
+                <li><strong>Fecha:</strong> {{ venta.fecha|date:"d-m-Y H:i" }}</li>
+                <li><strong>Cajero:</strong> {{ venta.usuario.username }}</li>
+                <li><strong>Total:</strong> {{ venta.total|pesos }}</li>
+                <li><strong>Estado actual:</strong> {{ venta.get_estado_display }}</li>
+            </ul>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="motivo" class="form-label">
+                        Motivo de la anulación (obligatorio)
+                    </label>
+                    <textarea name="motivo" id="motivo" rows="3"
+                              class="form-control" minlength="5"
+                              maxlength="500" required></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        Confirmar anulación
+                    </button>
+                    <a href="{% url 'ventas_jornada' %}"
+                       class="btn btn-outline-secondary btn-lg">
+                        Volver
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}Historial de acciones · Parque Safari{% endblock %}
+
+{% block contenido %}
+<h1 class="h4 mb-3">Historial de acciones</h1>
+
+<form method="get" class="tarjeta p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="filtro-usuario" class="form-label small mb-1">Usuario</label>
+            <input type="search" id="filtro-usuario" name="usuario"
+                   value="{{ usuario_filtro }}" class="form-control"
+                   placeholder="Ej.: cajero1">
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="filtro-q" class="form-label small mb-1">Acción o detalle</label>
+            <input type="search" id="filtro-q" name="q"
+                   value="{{ texto_filtro }}" class="form-control"
+                   placeholder="Ej.: Anulación, Cierre de caja">
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-safari">Filtrar</button>
+            {% if usuario_filtro or texto_filtro %}
+                <a href="{% url 'historial' %}" class="btn btn-outline-secondary">Limpiar</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<div class="tarjeta p-3">
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Usuario</th>
+                    <th>Acción</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for accion in acciones %}
+                <tr>
+                    <td class="text-nowrap">{{ accion.fecha|date:"d-m-Y H:i:s" }}</td>
+                    <td>{{ accion.usuario.username }}</td>
+                    <td>{{ accion.accion }}</td>
+                    <td class="small">{{ accion.detalle }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-muted">
+                        No hay acciones registradas para el filtro indicado.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

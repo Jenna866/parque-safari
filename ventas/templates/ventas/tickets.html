@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block titulo %}Tickets pendientes · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+        <span class="section-tag">Cocina y barra</span>
+        <h2>Tickets pendientes</h2>
+        <p>Pedidos en preparación. Al entregar un pedido, márcalo como entregado.</p>
+    </div>
+    <div class="page-head__actions">
+        <div class="segmented" role="tablist" aria-label="Filtrar tickets">
+            <button type="button" class="is-active" data-filtro="todos">Todos</button>
+            <button type="button" data-filtro="cocina">Cocina</button>
+            <button type="button" data-filtro="barra">Barra</button>
+        </div>
+    </div>
+</div>
+
+<div class="ticket-summary">
+    <span><b>{{ pendientes|length }}</b> pedidos pendientes</span>
+</div>
+
+<div class="tickets-grid">
+    {% for ticket in pendientes %}
+        <article class="ticket-card {% if ticket.minutos_espera >= 20 %}is-late{% endif %}"
+                 data-tipo="{{ ticket.tipo }}">
+            <div class="ticket-card__head">
+                <div>
+                    <span>{{ ticket.venta.codigo }} · {{ ticket.get_tipo_display }}</span>
+                    <h3>
+                        {% if ticket.venta.mesa %}Mesa {{ ticket.venta.mesa.codigo }}{% else %}Venta rápida{% endif %}
+                    </h3>
+                </div>
+                <span class="wait">{% icono "reloj" 17 %} {{ ticket.minutos_espera }} min</span>
+            </div>
+            <div class="ticket-card__items">
+                {% for d in ticket.venta.detalles.all %}
+                    {% if ticket.tipo == "cocina" and d.producto.tipo == "elaboracion" %}
+                        <p>{{ d.cantidad }} × {{ d.producto.nombre }}</p>
+                    {% elif ticket.tipo == "barra" and d.producto.tipo == "terminado" %}
+                        <p>{{ d.cantidad }} × {{ d.producto.nombre }}</p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% for d in ticket.venta.detalles.all %}
+                {% if d.comentario and ticket.tipo == "cocina" and d.producto.tipo == "elaboracion" %}
+                    <div class="ticket-comment">
+                        <strong>Comentario</strong>
+                        <span>{{ d.producto.nombre }}: {{ d.comentario }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="ticket-card__foot">
+                <span>
+                    Ingresó {{ ticket.generado_en|date:"H:i" }}<br>
+                    {{ ticket.venta.punto_venta|default:"" }}
+                </span>
+                <form method="post" action="{% url 'entregar_ticket' ticket.id %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="button">{% icono "check" %} Entregado</button>
+                </form>
+            </div>
+        </article>
+    {% empty %}
+        <div class="panel empty-state">
+            {% animal "cebra" %}
+            <h3>Sin tickets pendientes</h3>
+            <p>Cuando se registre un pedido de cocina o barra, aparecerá aquí.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if atendidos %}
+<div class="panel mt-4">
+    <div class="panel__head">
+        <div>
+            <span>Historial reciente</span>
+            <h3>Últimos tickets entregados</h3>
+        </div>
+    </div>
+    <div class="data-table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Venta</th>
+                    <th>Tipo</th>
+                    <th>Generado</th>
+                    <th>Entregado</th>
+                    <th>Espera</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in atendidos %}
+                <tr>
+                    <td><strong>{{ ticket.venta.codigo }}</strong></td>
+                    <td>{{ ticket.get_tipo_display }}</td>
+                    <td>{{ ticket.generado_en|date:"H:i" }}</td>
+                    <td>{{ ticket.fecha_atencion|date:"H:i" }}</td>
+                    <td>{{ ticket.minutos_espera }} min</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Filtro visual de tickets por área (no recarga la página).
+    document.querySelectorAll("[data-filtro]").forEach(function (boton) {
+        boton.addEventListener("click", function () {
+            var filtro = boton.dataset.filtro;
+            document.querySelectorAll("[data-filtro]").forEach(function (b) {
+                b.classList.toggle("is-active", b === boton);
+            });
+            document.querySelectorAll(".ticket-card").forEach(function (t) {
+                t.style.display = (filtro === "todos" || t.dataset.tipo === filtro) ? "" : "none";
+            });
+        });
+    });
+</script>
+{% endblock %}

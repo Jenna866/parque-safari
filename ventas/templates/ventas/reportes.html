@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Reportes · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h4 mb-1">Reportes y estadísticas</h1>
+        <p class="text-muted mb-0">
+            Período: {{ fecha_desde|date:"d-m-Y" }} al {{ fecha_hasta|date:"d-m-Y" }}
+        </p>
+    </div>
+    <a href="{% url 'exportar_reporte_csv' %}?desde={{ fecha_desde|date:'Y-m-d' }}&hasta={{ fecha_hasta|date:'Y-m-d' }}"
+       class="btn btn-outline-secondary">
+        Exportar ventas CSV
+    </a>
+</div>
+
+<form method="get" class="tarjeta p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="desde" class="form-label small mb-1">Desde</label>
+            <input type="date" id="desde" name="desde" class="form-control"
+                   value="{{ fecha_desde|date:'Y-m-d' }}">
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="hasta" class="form-label small mb-1">Hasta</label>
+            <input type="date" id="hasta" name="hasta" class="form-control"
+                   value="{{ fecha_hasta|date:'Y-m-d' }}">
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-safari">Aplicar rango</button>
+            <a href="{% url 'reportes' %}" class="btn btn-outline-secondary">Hoy</a>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-6 col-xl">
+        <div class="kpi">
+            <div class="etiqueta">Ventas pagadas</div>
+            <div class="valor">{{ resumen.cantidad }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="kpi">
+            <div class="etiqueta">Recaudación</div>
+            <div class="valor">{{ resumen.total|pesos }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 col-xl">
+        <div class="kpi">
+            <div class="etiqueta">Espera cocina/barra (min)</div>
+            <div class="valor">{{ espera_promedio }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 col-xl">
+        <div class="kpi">
+            <div class="etiqueta">Entrega promedio (min)</div>
+            <div class="valor">{{ entrega_promedio }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 col-xl">
+        <div class="kpi">
+            <div class="etiqueta">Permanencia mesa (min)</div>
+            <div class="valor">{{ permanencia_mesa_promedio }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">
+                Ventas de los últimos 7 días: año actual vs año anterior
+            </div>
+            <canvas id="grafico-ventas" height="130"></canvas>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">
+                Comparación con el mismo día del año anterior
+            </div>
+
+            <p class="mb-1">
+                <strong>{{ comparacion.fecha_actual|date:"d-m-Y" }}:</strong>
+                {{ comparacion.total_actual|pesos }}
+                ({{ comparacion.cantidad_actual }} ventas)
+            </p>
+            <p class="mb-2">
+                <strong>{{ comparacion.fecha_anterior|date:"d-m-Y" }}:</strong>
+                {{ comparacion.total_anterior|pesos }}
+                ({{ comparacion.cantidad_anterior }} ventas)
+            </p>
+
+            {% if comparacion.variacion is None %}
+                <div class="alert alert-secondary mb-0">
+                    No hay ventas registradas en la misma fecha del año
+                    anterior para comparar.
+                </div>
+            {% elif comparacion.variacion >= 0 %}
+                <div class="alert alert-success mb-0">
+                    Variación: +{{ comparacion.variacion }}% respecto del
+                    año anterior.
+                </div>
+            {% else %}
+                <div class="alert alert-danger mb-0">
+                    Variación: {{ comparacion.variacion }}% respecto del
+                    año anterior.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Ventas por medio de pago</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Medio</th>
+                        <th class="text-end">Ventas</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in por_medio %}
+                    <tr>
+                        <td>{{ fila.medio_pago|capfirst }}</td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted">
+                            Sin ventas registradas en el período.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Ventas por punto de venta</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Punto de venta</th>
+                        <th class="text-end">Ventas</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in por_punto %}
+                    <tr>
+                        <td>{{ fila.punto_venta__nombre|default:"Sin punto" }}</td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted">
+                            Sin ventas registradas en el período.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="tarjeta p-3">
+            <div class="tarjeta-titulo">Productos más vendidos del período</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Unidades</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in mas_vendidos %}
+                    <tr>
+                        <td>{{ fila.producto__nombre }}</td>
+                        <td class="text-end">{{ fila.cantidad }}</td>
+                        <td class="text-end">{{ fila.total|pesos }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted">
+                            Sin productos vendidos en el período.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===================== Reportes de control (HU-24) ===================== -->
+    <div class="col-12">
+        <div class="tarjeta p-3">
+            <div class="tarjeta-titulo">Control de cierres y cuadraturas de caja</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cajero</th>
+                            <th class="text-end">Esperado</th>
+                            <th class="text-end">Contado</th>
+                            <th class="text-end">Diferencia</th>
+                            <th class="text-end">Comprobante</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in cierres_caja %}
+                        <tr>
+                            <td>{{ c.fecha|date:"d-m-Y H:i" }}</td>
+                            <td>{{ c.caja.usuario.username }}</td>
+                            <td class="text-end">{{ c.monto_esperado|pesos }}</td>
+                            <td class="text-end">{{ c.monto_contado|pesos }}</td>
+                            <td class="text-end">
+                                {% if c.diferencia == 0 %}
+                                    <span class="badge bg-success">{{ c.diferencia|pesos }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">{{ c.diferencia|pesos }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'comprobante_cierre' c.id %}"
+                                   class="btn btn-sm btn-outline-secondary">Ver</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-muted">
+                                No hay cierres de caja registrados en el período.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Control de ventas anuladas</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Fecha</th>
+                            <th class="text-end">Monto</th>
+                            <th>Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in ventas_anuladas %}
+                        <tr>
+                            <td><strong>{{ v.codigo }}</strong></td>
+                            <td class="text-nowrap">{{ v.fecha|date:"d-m-Y H:i" }}</td>
+                            <td class="text-end">{{ v.total|pesos }}</td>
+                            <td class="small">{{ v.motivo_anulacion|default:"—" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-muted">
+                                Sin ventas anuladas en el período.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="tarjeta p-3 h-100">
+            <div class="tarjeta-titulo">Consumo interno (trabajadores)</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Trabajador</th>
+                            <th>RUT</th>
+                            <th class="text-end">Consumos</th>
+                            <th class="text-end">Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in consumos_internos %}
+                        <tr>
+                            <td>
+                                {{ fila.cliente_interno__nombre }}
+                                <div class="small text-muted">{{ fila.cliente_interno__area }}</div>
+                            </td>
+                            <td>{{ fila.cliente_interno__rut }}</td>
+                            <td class="text-end">{{ fila.cantidad }}</td>
+                            <td class="text-end">{{ fila.total|pesos }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-muted">
+                                Sin consumos internos registrados en el período.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+{{ serie|json_script:"serie-data" }}
+
+<script>
+(function () {
+    const serie = JSON.parse(
+        document.getElementById("serie-data").textContent
+    );
+
+    const etiquetas = serie.map(function (punto) {
+        return punto.dia;
+    });
+
+    const actual = serie.map(function (punto) {
+        return Number(punto.actual || 0);
+    });
+
+    const anterior = serie.map(function (punto) {
+        return Number(punto.anterior || 0);
+    });
+
+    const contexto = document.getElementById("grafico-ventas");
+
+    if (contexto && window.Chart) {
+        new Chart(contexto, {
+            type: "bar",
+            data: {
+                labels: etiquetas,
+                datasets: [
+                    {
+                        label: "Año actual",
+                        data: actual,
+                        backgroundColor: "#154f3b", borderRadius: 6,
+                    },
+                    {
+                        label: "Año anterior",
+                        data: anterior,
+                        backgroundColor: "#c88b2d", borderRadius: 6,
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                    },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (valor) {
+                                return "$" + valor.toLocaleString("es-CL");
+                            },
+                        },
+                    },
+                },
+            },
+        });
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+# =====================================================================
+# Parque Safari · Despliegue con Docker Compose (TIHV43 Unidad 3)
+#
+# Uso estándar (Django + MySQL 8.4 LTS):
+#   docker compose up -d --build
+#
+# Uso con auditoría documental NoSQL (Django + MySQL 8.4 + MongoDB 7):
+#   docker compose --profile nosql up -d --build
+# =====================================================================
+services:
+  db:
+    image: mysql:8.4
+    container_name: parquesafari_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-parque_safari}
+      MYSQL_USER: ${DB_USER:-safari}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-CambiarClaveMysql2026!}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-CambiarClaveRoot2026!}
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: parquesafari_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-cambiar-por-clave-secreta-en-produccion-min-50-chars}
+      DEBUG: ${DEBUG:-False}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-False}
+      DB_ENGINE: mysql
+      DB_NAME: ${DB_NAME:-parque_safari}
+      DB_USER: ${DB_USER:-safari}
+      DB_PASSWORD: ${DB_PASSWORD:-CambiarClaveMysql2026!}
+      DB_HOST: db
+      DB_PORT: 3306
+      CARGAR_DEMO: ${CARGAR_DEMO:-true}
+      MONGO_URI: ${MONGO_URI:-}
+      MONGO_DB: ${MONGO_DB:-parque_safari_audit}
+      AUDIT_JSONL_PATH: /app/logs/eventos_auditoria.jsonl
+    volumes:
+      - app_logs:/app/logs
+      - app_backups:/app/backups
+
+  mongo:
+    image: mongo:7
+    container_name: parquesafari_mongo
+    profiles: ["nosql"]
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-parque_safari_audit}
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mysql_data:
+  mongo_data:
+  app_logs:
+  app_backups:

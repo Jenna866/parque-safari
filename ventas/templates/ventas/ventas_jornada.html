@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block titulo %}Ventas del día · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h4 mb-1">Ventas de la jornada</h1>
+        <p class="text-muted mb-0">
+            {% if jornada %}
+                Jornada del {{ jornada.fecha|date:"d-m-Y" }}
+            {% else %}
+                No hay jornada abierta
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'nueva_venta' %}" class="btn btn-safari">
+        Nueva venta
+    </a>
+</div>
+
+<form method="get" class="tarjeta p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="filtro-q" class="form-label small mb-1">Buscar por folio</label>
+            <input type="search" id="filtro-q" name="q" value="{{ folio_filtro }}"
+                   class="form-control" placeholder="Ej.: V-000001">
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="filtro-estado" class="form-label small mb-1">Estado</label>
+            <select id="filtro-estado" name="estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="pagada" {% if estado_filtro == "pagada" %}selected{% endif %}>Pagada</option>
+                <option value="abierta" {% if estado_filtro == "abierta" %}selected{% endif %}>Por cobrar</option>
+                <option value="anulada" {% if estado_filtro == "anulada" %}selected{% endif %}>Anulada</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-safari">Filtrar</button>
+            {% if estado_filtro or folio_filtro %}
+                <a href="{% url 'ventas_jornada' %}" class="btn btn-outline-secondary">Limpiar</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<div class="tarjeta p-3">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Folio</th>
+                    <th>Hora</th>
+                    <th>Tipo</th>
+                    <th>Mesa</th>
+                    <th>Punto</th>
+                    <th>Cajero</th>
+                    <th>Detalle</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venta in ventas %}
+                <tr>
+                    <td><strong>{{ venta.codigo }}</strong></td>
+                    <td>{{ venta.fecha|date:"H:i" }}</td>
+                    <td>{{ venta.get_tipo_display }}</td>
+                    <td>{% if venta.mesa %}{{ venta.mesa.codigo }}{% else %}—{% endif %}</td>
+                    <td>{{ venta.punto_venta|default:"—" }}</td>
+                    <td>{{ venta.usuario.username }}</td>
+                    <td class="small">
+                        {% for d in venta.detalles.all %}
+                            {{ d.cantidad }} x {{ d.producto.nombre }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>{{ venta.total|pesos }}</td>
+                    <td>
+                        {% if venta.estado == "pagada" %}
+                            <span class="badge bg-success">Pagada</span>
+                        {% elif venta.estado == "abierta" %}
+                            <span class="badge bg-warning text-dark">Por cobrar</span>
+                        {% else %}
+                            <span class="badge bg-danger">Anulada</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        {% if venta.estado == "abierta" and es_admin or venta.estado == "abierta" and es_cajero %}
+                            <a href="{% url 'cobrar_venta' venta.id %}"
+                               class="btn btn-sm btn-safari">Cobrar</a>
+                        {% else %}
+                            <a href="{% url 'comprobante' venta.id %}"
+                               class="btn btn-sm btn-outline-secondary">
+                                Comprobante
+                            </a>
+                        {% endif %}
+                        {% if es_admin and venta.estado != "anulada" %}
+                            <a href="{% url 'anular_venta' venta.id %}"
+                               class="btn btn-sm btn-outline-danger">
+                                Anular
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-muted">
+                        No hay ventas registradas para los criterios seleccionados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

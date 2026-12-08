@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Parque Safari - Esquema NoSQL de Auditoría Operativa (MongoDB / JSONL)",
+  "description": "Esquema documental complementario a la base de datos relacional MySQL 8.4 LTS para almacenar eventos de auditoría y trazabilidad operativa en la nube (MongoDB Atlas o contenedor MongoDB 7).",
+  "coleccion": "eventos_auditoria",
+  "type": "object",
+  "required": ["timestamp", "servicio", "usuario", "accion", "detalle"],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Marca temporal ISO-8601 con zona horaria America/Santiago."
+    },
+    "servicio": {
+      "type": "string",
+      "const": "parque_safari"
+    },
+    "usuario": {
+      "type": "string",
+      "description": "Nombre de usuario autenticado que ejecutó la acción."
+    },
+    "usuario_id": {
+      "type": ["integer", "null"],
+      "description": "Identificador numérico del usuario en auth_user."
+    },
+    "accion": {
+      "type": "string",
+      "description": "Tipo de evento operativo o de seguridad."
+    },
+    "detalle": {
+      "type": "string",
+      "description": "Descripción legible del evento registrado."
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Atributos flexibles según el tipo de evento (folio, monto, mesa, IP, etc.).",
+      "additionalProperties": true
+    }
+  },
+  "ejemplo_documento": {
+    "timestamp": "2026-12-07T14:25:10-03:00",
+    "servicio": "parque_safari",
+    "usuario": "cajero1",
+    "usuario_id": 2,
+    "accion": "Registro de venta",
+    "detalle": "V-000105 - Restaurante - $9000 (Venta rápida)",
+    "metadata": {
+      "punto_venta": "PV-REST",
+      "medio_pago": "efectivo"
+    }
+  }
+}

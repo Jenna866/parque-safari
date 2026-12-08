@@ -1,0 +1,2638 @@
+[
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "admin",
+    "model": "logentry"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "permission"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "group"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "user"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "contenttypes",
+    "model": "contenttype"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "sessions",
+    "model": "session"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "jornada"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "mesa"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "producto"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "caja"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "venta"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "detalleventa"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "categoria"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "cierrecaja"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "clienteinterno"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "historialaccion"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "menuproducto"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "movimientocaja"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "pago"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "puntoventa"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "ticket"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "comentariopredefinido"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "convenio"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "ventas",
+    "model": "puntoimpresion"
+  }
+},
+{
+  "model": "ventas.categoria",
+  "pk": 1,
+  "fields": {
+    "nombre": "Completos y sándwiches",
+    "activa": true
+  }
+},
+{
+  "model": "ventas.categoria",
+  "pk": 2,
+  "fields": {
+    "nombre": "Bebidas",
+    "activa": true
+  }
+},
+{
+  "model": "ventas.categoria",
+  "pk": 3,
+  "fields": {
+    "nombre": "Snacks",
+    "activa": true
+  }
+},
+{
+  "model": "ventas.categoria",
+  "pk": 4,
+  "fields": {
+    "nombre": "Helados",
+    "activa": true
+  }
+},
+{
+  "model": "ventas.categoria",
+  "pk": 5,
+  "fields": {
+    "nombre": "Juegos",
+    "activa": true
+  }
+},
+{
+  "model": "ventas.categoria",
+  "pk": 6,
+  "fields": {
+    "nombre": "Recuerdos",
+    "activa": true
+  }
+},
+{
+  "model": "ventas.puntoventa",
+  "pk": 1,
+  "fields": {
+    "codigo": "PV-REST",
+    "nombre": "Restaurante",
+    "ubicacion": "Sector comida",
+    "usa_mesas": true,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.puntoventa",
+  "pk": 2,
+  "fields": {
+    "codigo": "PV-BAR",
+    "nombre": "Barra",
+    "ubicacion": "Sector comida",
+    "usa_mesas": false,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.puntoventa",
+  "pk": 3,
+  "fields": {
+    "codigo": "PV-PEL",
+    "nombre": "Punto Peluches",
+    "ubicacion": "Sector recuerdos",
+    "usa_mesas": false,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.puntoventa",
+  "pk": 4,
+  "fields": {
+    "codigo": "PV-HEL",
+    "nombre": "Heladería",
+    "ubicacion": "Sector juegos",
+    "usa_mesas": false,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.puntoimpresion",
+  "pk": 1,
+  "fields": {
+    "nombre": "Impresora cocina",
+    "tipo": "cocina",
+    "punto_venta": 1,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.puntoimpresion",
+  "pk": 2,
+  "fields": {
+    "nombre": "Impresora barra",
+    "tipo": "barra",
+    "punto_venta": 2,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.puntoimpresion",
+  "pk": 3,
+  "fields": {
+    "nombre": "Impresora caja",
+    "tipo": "cliente",
+    "punto_venta": null,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 1,
+  "fields": {
+    "codigo": "P-001",
+    "nombre": "Completo italiano",
+    "categoria": 1,
+    "precio": 3500,
+    "tipo": "elaboracion",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 2,
+  "fields": {
+    "codigo": "P-002",
+    "nombre": "Completo dinámico",
+    "categoria": 1,
+    "precio": 3500,
+    "tipo": "elaboracion",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 3,
+  "fields": {
+    "codigo": "P-003",
+    "nombre": "Churrasco",
+    "categoria": 1,
+    "precio": 5500,
+    "tipo": "elaboracion",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 4,
+  "fields": {
+    "codigo": "P-004",
+    "nombre": "Papas fritas",
+    "categoria": 1,
+    "precio": 3000,
+    "tipo": "elaboracion",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 5,
+  "fields": {
+    "codigo": "P-005",
+    "nombre": "Bebida 500 ml",
+    "categoria": 2,
+    "precio": 1800,
+    "tipo": "terminado",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 6,
+  "fields": {
+    "codigo": "P-006",
+    "nombre": "Agua mineral",
+    "categoria": 2,
+    "precio": 1200,
+    "tipo": "terminado",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 7,
+  "fields": {
+    "codigo": "P-007",
+    "nombre": "Jugo natural",
+    "categoria": 2,
+    "precio": 2500,
+    "tipo": "terminado",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 8,
+  "fields": {
+    "codigo": "P-008",
+    "nombre": "Galletón",
+    "categoria": 3,
+    "precio": 1200,
+    "tipo": "terminado",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 9,
+  "fields": {
+    "codigo": "P-009",
+    "nombre": "Helado artesanal",
+    "categoria": 4,
+    "precio": 2200,
+    "tipo": "terminado",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 10,
+  "fields": {
+    "codigo": "P-010",
+    "nombre": "Entrada a juegos",
+    "categoria": 5,
+    "precio": 5000,
+    "tipo": "juego",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 11,
+  "fields": {
+    "codigo": "P-011",
+    "nombre": "Pista de karts",
+    "categoria": 5,
+    "precio": 4000,
+    "tipo": "juego",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.producto",
+  "pk": 12,
+  "fields": {
+    "codigo": "P-012",
+    "nombre": "Peluche jirafa",
+    "categoria": 6,
+    "precio": 12000,
+    "tipo": "terminado",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 1,
+  "fields": {
+    "punto_venta": 1,
+    "producto": 1,
+    "posicion": 1
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 2,
+  "fields": {
+    "punto_venta": 1,
+    "producto": 3,
+    "posicion": 2
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 3,
+  "fields": {
+    "punto_venta": 1,
+    "producto": 4,
+    "posicion": 3
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 4,
+  "fields": {
+    "punto_venta": 1,
+    "producto": 5,
+    "posicion": 4
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 5,
+  "fields": {
+    "punto_venta": 1,
+    "producto": 6,
+    "posicion": 5
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 6,
+  "fields": {
+    "punto_venta": 1,
+    "producto": 7,
+    "posicion": 6
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 7,
+  "fields": {
+    "punto_venta": 2,
+    "producto": 5,
+    "posicion": 1
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 8,
+  "fields": {
+    "punto_venta": 2,
+    "producto": 6,
+    "posicion": 2
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 9,
+  "fields": {
+    "punto_venta": 2,
+    "producto": 7,
+    "posicion": 3
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 10,
+  "fields": {
+    "punto_venta": 2,
+    "producto": 8,
+    "posicion": 4
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 11,
+  "fields": {
+    "punto_venta": 2,
+    "producto": 9,
+    "posicion": 5
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 12,
+  "fields": {
+    "punto_venta": 2,
+    "producto": 11,
+    "posicion": 6
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 13,
+  "fields": {
+    "punto_venta": 3,
+    "producto": 12,
+    "posicion": 1
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 14,
+  "fields": {
+    "punto_venta": 3,
+    "producto": 11,
+    "posicion": 2
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 15,
+  "fields": {
+    "punto_venta": 4,
+    "producto": 9,
+    "posicion": 1
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 16,
+  "fields": {
+    "punto_venta": 4,
+    "producto": 5,
+    "posicion": 2
+  }
+},
+{
+  "model": "ventas.menuproducto",
+  "pk": 17,
+  "fields": {
+    "punto_venta": 4,
+    "producto": 6,
+    "posicion": 3
+  }
+},
+{
+  "model": "ventas.comentariopredefinido",
+  "pk": 1,
+  "fields": {
+    "texto": "Sin mayonesa",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.comentariopredefinido",
+  "pk": 2,
+  "fields": {
+    "texto": "Sin tomate",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.comentariopredefinido",
+  "pk": 3,
+  "fields": {
+    "texto": "Sin palta",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.comentariopredefinido",
+  "pk": 4,
+  "fields": {
+    "texto": "Bien cocido",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.comentariopredefinido",
+  "pk": 5,
+  "fields": {
+    "texto": "Para llevar",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.comentariopredefinido",
+  "pk": 6,
+  "fields": {
+    "texto": "Sin hielo",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.convenio",
+  "pk": 1,
+  "fields": {
+    "nombre": "Convenio Municipalidad",
+    "empresa": "Municipalidad de Rancagua",
+    "descuento": 10,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.convenio",
+  "pk": 2,
+  "fields": {
+    "nombre": "Convenio Colegio",
+    "empresa": "Colegio San Andrés",
+    "descuento": 15,
+    "activo": true
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 1,
+  "fields": {
+    "codigo": "A1",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 2,
+  "fields": {
+    "codigo": "A2",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 3,
+  "fields": {
+    "codigo": "A3",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 4,
+  "fields": {
+    "codigo": "A4",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 5,
+  "fields": {
+    "codigo": "A5",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 6,
+  "fields": {
+    "codigo": "A6",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 7,
+  "fields": {
+    "codigo": "A7",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 8,
+  "fields": {
+    "codigo": "B1",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 9,
+  "fields": {
+    "codigo": "B2",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 10,
+  "fields": {
+    "codigo": "B3",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 11,
+  "fields": {
+    "codigo": "B4",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 12,
+  "fields": {
+    "codigo": "B5",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 13,
+  "fields": {
+    "codigo": "B6",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 14,
+  "fields": {
+    "codigo": "B7",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 15,
+  "fields": {
+    "codigo": "C1",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 16,
+  "fields": {
+    "codigo": "C2",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 17,
+  "fields": {
+    "codigo": "C3",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 18,
+  "fields": {
+    "codigo": "C4",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 19,
+  "fields": {
+    "codigo": "C5",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 20,
+  "fields": {
+    "codigo": "C6",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 21,
+  "fields": {
+    "codigo": "C7",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 22,
+  "fields": {
+    "codigo": "D1",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 23,
+  "fields": {
+    "codigo": "D2",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 24,
+  "fields": {
+    "codigo": "D3",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 25,
+  "fields": {
+    "codigo": "D4",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 26,
+  "fields": {
+    "codigo": "D5",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 27,
+  "fields": {
+    "codigo": "D6",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 28,
+  "fields": {
+    "codigo": "D7",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 29,
+  "fields": {
+    "codigo": "E1",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 30,
+  "fields": {
+    "codigo": "E2",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 31,
+  "fields": {
+    "codigo": "E3",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 32,
+  "fields": {
+    "codigo": "E4",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 33,
+  "fields": {
+    "codigo": "E5",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 34,
+  "fields": {
+    "codigo": "E6",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 35,
+  "fields": {
+    "codigo": "E7",
+    "estado": "disponible",
+    "habilitada": true,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 36,
+  "fields": {
+    "codigo": "F1",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 37,
+  "fields": {
+    "codigo": "F2",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 38,
+  "fields": {
+    "codigo": "F3",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 39,
+  "fields": {
+    "codigo": "F4",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 40,
+  "fields": {
+    "codigo": "F5",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 41,
+  "fields": {
+    "codigo": "F6",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 42,
+  "fields": {
+    "codigo": "F7",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 43,
+  "fields": {
+    "codigo": "G1",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 44,
+  "fields": {
+    "codigo": "G2",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 45,
+  "fields": {
+    "codigo": "G3",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 46,
+  "fields": {
+    "codigo": "G4",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 47,
+  "fields": {
+    "codigo": "G5",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 48,
+  "fields": {
+    "codigo": "G6",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 49,
+  "fields": {
+    "codigo": "G7",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 50,
+  "fields": {
+    "codigo": "H1",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 51,
+  "fields": {
+    "codigo": "H2",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 52,
+  "fields": {
+    "codigo": "H3",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 53,
+  "fields": {
+    "codigo": "H4",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 54,
+  "fields": {
+    "codigo": "H5",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 55,
+  "fields": {
+    "codigo": "H6",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.mesa",
+  "pk": 56,
+  "fields": {
+    "codigo": "H7",
+    "estado": "deshabilitada",
+    "habilitada": false,
+    "fecha_ocupacion": null
+  }
+},
+{
+  "model": "ventas.clienteinterno",
+  "pk": 1,
+  "fields": {
+    "rut": "15432123-4",
+    "nombre": "Andrea Soto",
+    "area": "Administración",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.clienteinterno",
+  "pk": 2,
+  "fields": {
+    "rut": "17888999-1",
+    "nombre": "Luis Paredes",
+    "area": "Mantención",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.clienteinterno",
+  "pk": 3,
+  "fields": {
+    "rut": "20111222-3",
+    "nombre": "Francisca Núñez",
+    "area": "Cocina",
+    "activo": true
+  }
+},
+{
+  "model": "ventas.detalleventa",
+  "pk": 1,
+  "fields": {
+    "venta": 1,
+    "producto": 1,
+    "cantidad": 4,
+    "precio": 3500,
+    "precio_original": 3500,
+    "comentario": "",
+    "entregado": false,
+    "fecha_entrega": null
+  }
+},
+{
+  "model": "ventas.detalleventa",
+  "pk": 2,
+  "fields": {
+    "venta": 2,
+    "producto": 5,
+    "cantidad": 6,
+    "precio": 1800,
+    "precio_original": 1800,
+    "comentario": "",
+    "entregado": false,
+    "fecha_entrega": null
+  }
+},
+{
+  "model": "ventas.detalleventa",
+  "pk": 3,
+  "fields": {
+    "venta": 3,
+    "producto": 12,
+    "cantidad": 1,
+    "precio": 12000,
+    "precio_original": 12000,
+    "comentario": "",
+    "entregado": false,
+    "fecha_entrega": null
+  }
+},
+{
+  "model": "ventas.pago",
+  "pk": 1,
+  "fields": {
+    "venta": 1,
+    "medio": "efectivo",
+    "monto_recibido": 14000,
+    "vuelto": 0,
+    "fecha": "2026-11-25T23:49:18.843Z"
+  }
+},
+{
+  "model": "ventas.pago",
+  "pk": 2,
+  "fields": {
+    "venta": 2,
+    "medio": "tarjeta",
+    "monto_recibido": 10800,
+    "vuelto": 0,
+    "fecha": "2026-11-25T23:49:18.874Z"
+  }
+},
+{
+  "model": "ventas.pago",
+  "pk": 3,
+  "fields": {
+    "venta": 3,
+    "medio": "tarjeta",
+    "monto_recibido": 12000,
+    "vuelto": 0,
+    "fecha": "2026-11-25T23:49:18.903Z"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "add_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "change_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "delete_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "view_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "add_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "change_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "delete_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "view_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "add_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "change_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "delete_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "view_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "add_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "change_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "delete_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view user",
+    "content_type": [
+      "auth",
+      "user"
+    ],
+    "codename": "view_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "add_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "change_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "delete_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "view_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "add_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "change_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "delete_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "view_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add jornada",
+    "content_type": [
+      "ventas",
+      "jornada"
+    ],
+    "codename": "add_jornada"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change jornada",
+    "content_type": [
+      "ventas",
+      "jornada"
+    ],
+    "codename": "change_jornada"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete jornada",
+    "content_type": [
+      "ventas",
+      "jornada"
+    ],
+    "codename": "delete_jornada"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view jornada",
+    "content_type": [
+      "ventas",
+      "jornada"
+    ],
+    "codename": "view_jornada"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add mesa",
+    "content_type": [
+      "ventas",
+      "mesa"
+    ],
+    "codename": "add_mesa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change mesa",
+    "content_type": [
+      "ventas",
+      "mesa"
+    ],
+    "codename": "change_mesa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete mesa",
+    "content_type": [
+      "ventas",
+      "mesa"
+    ],
+    "codename": "delete_mesa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view mesa",
+    "content_type": [
+      "ventas",
+      "mesa"
+    ],
+    "codename": "view_mesa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add producto",
+    "content_type": [
+      "ventas",
+      "producto"
+    ],
+    "codename": "add_producto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change producto",
+    "content_type": [
+      "ventas",
+      "producto"
+    ],
+    "codename": "change_producto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete producto",
+    "content_type": [
+      "ventas",
+      "producto"
+    ],
+    "codename": "delete_producto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view producto",
+    "content_type": [
+      "ventas",
+      "producto"
+    ],
+    "codename": "view_producto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add caja",
+    "content_type": [
+      "ventas",
+      "caja"
+    ],
+    "codename": "add_caja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change caja",
+    "content_type": [
+      "ventas",
+      "caja"
+    ],
+    "codename": "change_caja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete caja",
+    "content_type": [
+      "ventas",
+      "caja"
+    ],
+    "codename": "delete_caja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view caja",
+    "content_type": [
+      "ventas",
+      "caja"
+    ],
+    "codename": "view_caja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add venta",
+    "content_type": [
+      "ventas",
+      "venta"
+    ],
+    "codename": "add_venta"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change venta",
+    "content_type": [
+      "ventas",
+      "venta"
+    ],
+    "codename": "change_venta"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete venta",
+    "content_type": [
+      "ventas",
+      "venta"
+    ],
+    "codename": "delete_venta"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view venta",
+    "content_type": [
+      "ventas",
+      "venta"
+    ],
+    "codename": "view_venta"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add detalle de venta",
+    "content_type": [
+      "ventas",
+      "detalleventa"
+    ],
+    "codename": "add_detalleventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change detalle de venta",
+    "content_type": [
+      "ventas",
+      "detalleventa"
+    ],
+    "codename": "change_detalleventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete detalle de venta",
+    "content_type": [
+      "ventas",
+      "detalleventa"
+    ],
+    "codename": "delete_detalleventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view detalle de venta",
+    "content_type": [
+      "ventas",
+      "detalleventa"
+    ],
+    "codename": "view_detalleventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add categoría",
+    "content_type": [
+      "ventas",
+      "categoria"
+    ],
+    "codename": "add_categoria"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change categoría",
+    "content_type": [
+      "ventas",
+      "categoria"
+    ],
+    "codename": "change_categoria"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete categoría",
+    "content_type": [
+      "ventas",
+      "categoria"
+    ],
+    "codename": "delete_categoria"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view categoría",
+    "content_type": [
+      "ventas",
+      "categoria"
+    ],
+    "codename": "view_categoria"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add cierre de caja",
+    "content_type": [
+      "ventas",
+      "cierrecaja"
+    ],
+    "codename": "add_cierrecaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change cierre de caja",
+    "content_type": [
+      "ventas",
+      "cierrecaja"
+    ],
+    "codename": "change_cierrecaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete cierre de caja",
+    "content_type": [
+      "ventas",
+      "cierrecaja"
+    ],
+    "codename": "delete_cierrecaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view cierre de caja",
+    "content_type": [
+      "ventas",
+      "cierrecaja"
+    ],
+    "codename": "view_cierrecaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add cliente interno",
+    "content_type": [
+      "ventas",
+      "clienteinterno"
+    ],
+    "codename": "add_clienteinterno"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change cliente interno",
+    "content_type": [
+      "ventas",
+      "clienteinterno"
+    ],
+    "codename": "change_clienteinterno"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete cliente interno",
+    "content_type": [
+      "ventas",
+      "clienteinterno"
+    ],
+    "codename": "delete_clienteinterno"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view cliente interno",
+    "content_type": [
+      "ventas",
+      "clienteinterno"
+    ],
+    "codename": "view_clienteinterno"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add acción del historial",
+    "content_type": [
+      "ventas",
+      "historialaccion"
+    ],
+    "codename": "add_historialaccion"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change acción del historial",
+    "content_type": [
+      "ventas",
+      "historialaccion"
+    ],
+    "codename": "change_historialaccion"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete acción del historial",
+    "content_type": [
+      "ventas",
+      "historialaccion"
+    ],
+    "codename": "delete_historialaccion"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view acción del historial",
+    "content_type": [
+      "ventas",
+      "historialaccion"
+    ],
+    "codename": "view_historialaccion"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add menu producto",
+    "content_type": [
+      "ventas",
+      "menuproducto"
+    ],
+    "codename": "add_menuproducto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change menu producto",
+    "content_type": [
+      "ventas",
+      "menuproducto"
+    ],
+    "codename": "change_menuproducto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete menu producto",
+    "content_type": [
+      "ventas",
+      "menuproducto"
+    ],
+    "codename": "delete_menuproducto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view menu producto",
+    "content_type": [
+      "ventas",
+      "menuproducto"
+    ],
+    "codename": "view_menuproducto"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add movimiento de caja",
+    "content_type": [
+      "ventas",
+      "movimientocaja"
+    ],
+    "codename": "add_movimientocaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change movimiento de caja",
+    "content_type": [
+      "ventas",
+      "movimientocaja"
+    ],
+    "codename": "change_movimientocaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete movimiento de caja",
+    "content_type": [
+      "ventas",
+      "movimientocaja"
+    ],
+    "codename": "delete_movimientocaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view movimiento de caja",
+    "content_type": [
+      "ventas",
+      "movimientocaja"
+    ],
+    "codename": "view_movimientocaja"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add pago",
+    "content_type": [
+      "ventas",
+      "pago"
+    ],
+    "codename": "add_pago"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change pago",
+    "content_type": [
+      "ventas",
+      "pago"
+    ],
+    "codename": "change_pago"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete pago",
+    "content_type": [
+      "ventas",
+      "pago"
+    ],
+    "codename": "delete_pago"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view pago",
+    "content_type": [
+      "ventas",
+      "pago"
+    ],
+    "codename": "view_pago"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add punto de venta",
+    "content_type": [
+      "ventas",
+      "puntoventa"
+    ],
+    "codename": "add_puntoventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change punto de venta",
+    "content_type": [
+      "ventas",
+      "puntoventa"
+    ],
+    "codename": "change_puntoventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete punto de venta",
+    "content_type": [
+      "ventas",
+      "puntoventa"
+    ],
+    "codename": "delete_puntoventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view punto de venta",
+    "content_type": [
+      "ventas",
+      "puntoventa"
+    ],
+    "codename": "view_puntoventa"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add ticket",
+    "content_type": [
+      "ventas",
+      "ticket"
+    ],
+    "codename": "add_ticket"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change ticket",
+    "content_type": [
+      "ventas",
+      "ticket"
+    ],
+    "codename": "change_ticket"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete ticket",
+    "content_type": [
+      "ventas",
+      "ticket"
+    ],
+    "codename": "delete_ticket"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view ticket",
+    "content_type": [
+      "ventas",
+      "ticket"
+    ],
+    "codename": "view_ticket"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add comentario predefinido",
+    "content_type": [
+      "ventas",
+      "comentariopredefinido"
+    ],
+    "codename": "add_comentariopredefinido"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change comentario predefinido",
+    "content_type": [
+      "ventas",
+      "comentariopredefinido"
+    ],
+    "codename": "change_comentariopredefinido"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete comentario predefinido",
+    "content_type": [
+      "ventas",
+      "comentariopredefinido"
+    ],
+    "codename": "delete_comentariopredefinido"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view comentario predefinido",
+    "content_type": [
+      "ventas",
+      "comentariopredefinido"
+    ],
+    "codename": "view_comentariopredefinido"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add convenio",
+    "content_type": [
+      "ventas",
+      "convenio"
+    ],
+    "codename": "add_convenio"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change convenio",
+    "content_type": [
+      "ventas",
+      "convenio"
+    ],
+    "codename": "change_convenio"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete convenio",
+    "content_type": [
+      "ventas",
+      "convenio"
+    ],
+    "codename": "delete_convenio"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view convenio",
+    "content_type": [
+      "ventas",
+      "convenio"
+    ],
+    "codename": "view_convenio"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add punto de impresión",
+    "content_type": [
+      "ventas",
+      "puntoimpresion"
+    ],
+    "codename": "add_puntoimpresion"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change punto de impresión",
+    "content_type": [
+      "ventas",
+      "puntoimpresion"
+    ],
+    "codename": "change_puntoimpresion"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete punto de impresión",
+    "content_type": [
+      "ventas",
+      "puntoimpresion"
+    ],
+    "codename": "delete_puntoimpresion"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view punto de impresión",
+    "content_type": [
+      "ventas",
+      "puntoimpresion"
+    ],
+    "codename": "view_puntoimpresion"
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Administrador",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Cajero",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Mesero",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.group",
+  "fields": {
+    "name": "Cocina",
+    "permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$SoDywVcFOE303IO5hgyBib$qTux1HUBnnV/UTTU1CHgX7UzK6PCjImno95ISwxtg7c=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "Administrador",
+    "last_name": "Sistema",
+    "email": "admin@parquesafari.cl",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-25T23:49:15.516Z",
+    "groups": [
+      [
+        "Administrador"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$KLRE2FWbyuBuL37mHhYrKC$cx8Y9/jMXTfH4HoxAHbSsM163PvXVUp1FTAFiPNb264=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "cajero1",
+    "first_name": "Camila",
+    "last_name": "Rojas",
+    "email": "cajero1@parquesafari.cl",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-25T23:49:15.999Z",
+    "groups": [
+      [
+        "Cajero"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$FFnSlBLNK8dUQ3uEj7rkKe$LTnzeyf5sJeJBC7Y5HjPzM43FqewK8cwy17TAyONA5g=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "cajero2",
+    "first_name": "Diego",
+    "last_name": "Muñoz",
+    "email": "cajero2@parquesafari.cl",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-25T23:49:16.427Z",
+    "groups": [
+      [
+        "Cajero"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$18wnV2KM5Cxj8EsOohTmAh$8quuJHoPXUQDcTiCmE7PKlNpvUE75lGH97nu78Yd4qM=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "mesero1",
+    "first_name": "Ignacio",
+    "last_name": "Fuentes",
+    "email": "mesero1@parquesafari.cl",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-25T23:49:16.832Z",
+    "groups": [
+      [
+        "Mesero"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$IZDrzDOwkcK0rN220v94av$Udany4owUf7E/SPA+rmjjqu1Sn/Eqm45NsLrSApDaD8=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "mesero2",
+    "first_name": "Wayans",
+    "last_name": "Crespo",
+    "email": "mesero2@parquesafari.cl",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-25T23:49:17.178Z",
+    "groups": [
+      [
+        "Mesero"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$XutB0JUrf7NGr4sBL8hWNQ$uCLOter/bFK3XiucdJD1a8RanuG+ar6h/myc7i3eZ9M=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "cocina1",
+    "first_name": "Paula",
+    "last_name": "Vergara",
+    "email": "cocina1@parquesafari.cl",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-25T23:49:17.566Z",
+    "groups": [
+      [
+        "Cocina"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "ventas.jornada",
+  "pk": 1,
+  "fields": {
+    "fecha": "2025-11-25",
+    "abierta": false,
+    "fecha_apertura": "2026-11-25T23:49:18.803Z",
+    "fecha_cierre": null,
+    "usuario_apertura": [
+      "cajero1"
+    ],
+    "usuario_cierre": null
+  }
+},
+{
+  "model": "ventas.caja",
+  "pk": 1,
+  "fields": {
+    "usuario": [
+      "cajero1"
+    ],
+    "jornada": 1,
+    "monto_inicial": 50000,
+    "abierta": false,
+    "fecha_apertura": "2026-11-25T23:49:18.810Z",
+    "fecha_cierre": null
+  }
+},
+{
+  "model": "ventas.venta",
+  "pk": 1,
+  "fields": {
+    "codigo": "V-000001",
+    "usuario": [
+      "cajero1"
+    ],
+    "jornada": 1,
+    "caja": 1,
+    "punto_venta": 2,
+    "mesa": null,
+    "cliente_interno": null,
+    "convenio": null,
+    "tipo": "rapida",
+    "medio_pago": "efectivo",
+    "subtotal": 14000,
+    "descuento": 0,
+    "total": 14000,
+    "observacion": "",
+    "estado": "pagada",
+    "fecha": "2025-11-25T23:49:18.831Z",
+    "anulada": false,
+    "motivo_anulacion": ""
+  }
+},
+{
+  "model": "ventas.venta",
+  "pk": 2,
+  "fields": {
+    "codigo": "V-000002",
+    "usuario": [
+      "cajero1"
+    ],
+    "jornada": 1,
+    "caja": 1,
+    "punto_venta": 2,
+    "mesa": null,
+    "cliente_interno": null,
+    "convenio": null,
+    "tipo": "rapida",
+    "medio_pago": "tarjeta",
+    "subtotal": 10800,
+    "descuento": 0,
+    "total": 10800,
+    "observacion": "",
+    "estado": "pagada",
+    "fecha": "2025-11-25T23:42:18.861Z",
+    "anulada": false,
+    "motivo_anulacion": ""
+  }
+},
+{
+  "model": "ventas.venta",
+  "pk": 3,
+  "fields": {
+    "codigo": "V-000003",
+    "usuario": [
+      "cajero1"
+    ],
+    "jornada": 1,
+    "caja": 1,
+    "punto_venta": 2,
+    "mesa": null,
+    "cliente_interno": null,
+    "convenio": null,
+    "tipo": "rapida",
+    "medio_pago": "tarjeta",
+    "subtotal": 12000,
+    "descuento": 0,
+    "total": 12000,
+    "observacion": "",
+    "estado": "pagada",
+    "fecha": "2025-11-25T23:35:18.891Z",
+    "anulada": false,
+    "motivo_anulacion": ""
+  }
+}
+]

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mi perfil · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+        <span class="section-tag">Cuenta de usuario</span>
+        <h2>Mi perfil</h2>
+        <p>Consulta tus datos de acceso y actualiza tu contraseña cuando lo necesites.</p>
+    </div>
+    <div class="page-head__actions">
+        <a href="{% url 'cambiar_contrasena' %}" class="button">
+            Cambiar contraseña
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="tarjeta p-4 h-100">
+            <div class="tarjeta-titulo">Datos personales y acceso</div>
+            <dl class="row mb-0">
+                <dt class="col-5 text-muted">Usuario</dt>
+                <dd class="col-7"><strong>{{ user.username }}</strong></dd>
+
+                <dt class="col-5 text-muted">Nombre</dt>
+                <dd class="col-7">{{ user.get_full_name|default:"—" }}</dd>
+
+                <dt class="col-5 text-muted">RUT</dt>
+                <dd class="col-7">{{ perfil.rut|default:"—" }}</dd>
+
+                <dt class="col-5 text-muted">Correo</dt>
+                <dd class="col-7">{{ user.email|default:"—" }}</dd>
+
+                <dt class="col-5 text-muted">Rol</dt>
+                <dd class="col-7"><span class="status status--success">{{ rol_nombre }}</span></dd>
+
+                <dt class="col-5 text-muted">Último acceso</dt>
+                <dd class="col-7">{{ user.last_login|date:"d-m-Y H:i"|default:"—" }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="tarjeta p-4 h-100">
+            <div class="tarjeta-titulo">Mis últimas acciones registradas</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Fecha y hora</th>
+                            <th>Acción</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in ultimas_acciones %}
+                        <tr>
+                            <td class="text-nowrap">{{ item.fecha|date:"d-m-Y H:i" }}</td>
+                            <td><strong>{{ item.accion }}</strong></td>
+                            <td class="small">{{ item.detalle|default:"—" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-muted">Sin actividad reciente registrada.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

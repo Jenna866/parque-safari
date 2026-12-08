@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comprobante {{ venta.codigo }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="tarjeta p-4">
+            <div class="ticket ticket-cliente mb-3">
+                <div class="encabezado">
+                    Parque Safari<br>
+                    Comprobante de venta
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Folio</span>
+                    <strong>{{ venta.codigo }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Fecha</span>
+                    <span>{{ venta.fecha|date:"d-m-Y H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Punto de venta</span>
+                    <span>{{ venta.punto_venta|default:"—" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Cajero</span>
+                    <span>{{ venta.usuario.username }}</span>
+                </div>
+                {% if venta.mesa %}
+                <div class="d-flex justify-content-between">
+                    <span>Mesa</span>
+                    <strong>{{ venta.mesa.codigo }}</strong>
+                </div>
+                {% endif %}
+                {% if venta.cliente_interno %}
+                <div class="d-flex justify-content-between">
+                    <span>Consumo interno</span>
+                    <span>{{ venta.cliente_interno.nombre }}</span>
+                </div>
+                {% endif %}
+                <hr>
+
+                {% for d in venta.detalles.all %}
+                    <div class="d-flex justify-content-between">
+                        <span>{{ d.cantidad }} x {{ d.producto.nombre }}</span>
+                        <span>{{ d.subtotal|pesos }}</span>
+                    </div>
+                    {% if d.comentario %}
+                        <div class="comentario">» {{ d.comentario }}</div>
+                    {% endif %}
+                    {% if d.precio_modificado %}
+                        <div class="small">
+                            Precio especial aplicado
+                            (original {{ d.precio_original|pesos }})
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Subtotal</span>
+                    <span>{{ venta.subtotal|pesos }}</span>
+                </div>
+                {% if venta.descuento %}
+                <div class="d-flex justify-content-between">
+                    <span>Descuento convenio</span>
+                    <span>- {{ venta.descuento|pesos }}</span>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between fs-5">
+                    <strong>TOTAL</strong>
+                    <strong>{{ venta.total|pesos }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Medio de pago</span>
+                    <span>{{ venta.get_medio_pago_display }}</span>
+                </div>
+                {% if venta.pago %}
+                <div class="d-flex justify-content-between">
+                    <span>Recibido</span>
+                    <span>{{ venta.pago.monto_recibido|pesos }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Vuelto</span>
+                    <span>{{ venta.pago.vuelto|pesos }}</span>
+                </div>
+                {% endif %}
+                <hr>
+                <div class="text-center small">
+                    Gracias por su visita · www.parquesafari.cl
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 no-imprimir">
+                <button type="button" class="btn btn-safari btn-lg"
+                        onclick="window.print()">
+                    Imprimir comprobante
+                </button>
+                <a href="{% url 'nueva_venta' %}"
+                   class="btn btn-outline-success btn-lg">
+                    Nueva venta
+                </a>
+                <a href="{% url 'ventas_jornada' %}"
+                   class="btn btn-outline-secondary btn-lg">
+                    Ventas del día
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

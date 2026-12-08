@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingreso · Parque Safari</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/safari.css' %}?v=3">
+</head>
+<body>
+
+<main class="login-page">
+    <div class="login-form-wrap">
+        <form method="post" class="login-form login-form--centro" novalidate>
+            {% csrf_token %}
+
+            <div class="login-leon">
+                {% leon_principal %}
+                <div class="brand login-marca">
+                    <div>
+                        <strong>PARQUE</strong>
+                        <span>SAFARI</span>
+                    </div>
+                </div>
+            </div>
+
+            <span class="section-tag">Acceso de personal</span>
+            <h2>Inicia tu jornada</h2>
+            <p>Ingresa tus credenciales para acceder al sistema.</p>
+
+            {% for message in messages %}
+                <div class="message message--locked" role="status">
+                    {% icono "caja" %}
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+
+            {% if form.errors %}
+                {% if "bloqueada" in form.non_field_errors.as_text %}
+                    <div class="message message--locked" role="alert">
+                        {% icono "reloj" %}
+                        <span>
+                            <strong>Cuenta bloqueada</strong>
+                            <small>{{ form.non_field_errors.0 }}</small>
+                        </span>
+                    </div>
+                {% else %}
+                    <div class="message message--error" role="alert">
+                        {% icono "cerrar" %}
+                        <span>
+                            <strong>Usuario o contraseña incorrectos</strong>
+                            <small>Después de 5 intentos fallidos la cuenta se bloquea por 15 minutos.</small>
+                        </span>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <label for="id_username">
+                Usuario
+                <input type="text" name="username" id="id_username"
+                       placeholder="Ej.: cajero1"
+                       autocomplete="username" autofocus required>
+            </label>
+
+            <label for="id_password">
+                Contraseña
+                <input type="password" name="password" id="id_password"
+                       placeholder="Ingresa tu contraseña"
+                       autocomplete="current-password" required>
+            </label>
+
+            <button type="submit" class="button login-button">
+                <span>Ingresar</span><span>→</span>
+            </button>
+
+            <p class="login-help">
+                Acceso restringido al personal autorizado.
+                Toda actividad queda registrada.
+            </p>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

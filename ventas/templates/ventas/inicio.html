@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block titulo %}Inicio · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+        <span class="section-tag">{% now "l, j \d\e F" %}</span>
+        <h2>Hola, {{ user.first_name|default:user.username }}</h2>
+        <p>Este es el resumen de la jornada en el parque.</p>
+    </div>
+    <div class="page-head__actions">
+        {% if es_admin or es_cajero or es_mesero %}
+            <a class="button button--secondary" href="{% url 'mesas' %}">Ver mesas</a>
+            <a class="button" href="{% url 'nueva_venta' %}">{% icono "mas" %} Nueva venta</a>
+        {% else %}
+            <a class="button" href="{% url 'tickets' %}">{% icono "tickets" %} Ver tickets</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="stats-grid">
+    <article class="stat-card stat-card--green">
+        <div class="stat-card__icon">{% icono "venta" 26 %}</div>
+        <div>
+            <p>Ventas de hoy</p>
+            <strong>{{ resumen.cantidad }}</strong>
+            <span>Ventas pagadas en la jornada</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--gold">
+        <div class="stat-card__icon">{% icono "caja" 26 %}</div>
+        <div>
+            <p>Recaudación</p>
+            <strong>{{ resumen.total|pesos }}</strong>
+            <span>Total vendido hoy</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--sand">
+        <div class="stat-card__icon">{% icono "mesas" 26 %}</div>
+        <div>
+            <p>Mesas ocupadas / libres</p>
+            <strong>{{ mesas_ocupadas }} / {{ mesas_disponibles }}</strong>
+            <span>Restaurante</span>
+        </div>
+    </article>
+    <article class="stat-card stat-card--orange">
+        <div class="stat-card__icon">{% icono "tickets" 26 %}</div>
+        <div>
+            <p>Tickets pendientes</p>
+            <strong>{{ tickets_pendientes }}</strong>
+            <span>Cocina y barra</span>
+        </div>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel hero-card">
+        <div class="hero-card__content">
+            {% if jornada %}
+                <span class="section-tag section-tag--light">Jornada abierta</span>
+                <h3>El safari está en movimiento</h3>
+                <p>La jornada está abierta desde las {{ jornada.fecha_apertura|date:"H:i" }}. Registra las ventas y revisa los tickets pendientes.</p>
+                {% if es_admin or es_cajero or es_mesero %}
+                    <a href="{% url 'nueva_venta' %}" class="button button--light">Comenzar una venta <span>→</span></a>
+                {% else %}
+                    <a href="{% url 'tickets' %}" class="button button--light">Ver tickets <span>→</span></a>
+                {% endif %}
+            {% else %}
+                <span class="section-tag section-tag--light">Sin jornada</span>
+                <h3>Comienza un nuevo día en el parque</h3>
+                <p>El primer cajero del día abre la jornada junto con su caja.</p>
+                {% if es_admin or es_cajero %}
+                    <a href="{% url 'abrir_caja' %}" class="button button--light">Abrir jornada y caja <span>→</span></a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="hero-card__lion hero-card__lion--rudo">
+            <span class="sun-disc"></span>
+            {% leon_principal %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel__head">
+            <div>
+                <span>Estado operativo</span>
+                <h3>Jornada y caja</h3>
+            </div>
+            {% if caja_activa %}
+                <span class="status status--success">Caja abierta</span>
+            {% else %}
+                <span class="status status--neutral">Sin caja</span>
+            {% endif %}
+        </div>
+        <div class="operation-list">
+            <div>
+                <span class="operation-icon">{% icono "reloj" %}</span>
+                <span>
+                    {% if jornada %}
+                        <strong>Jornada iniciada</strong>
+                        <small>{{ jornada.fecha_apertura|date:"H:i" }} · por {{ jornada.usuario_apertura.get_full_name|default:jornada.usuario_apertura|default:"—" }}</small>
+                    {% else %}
+                        <strong>Jornada sin abrir</strong>
+                        <small>El primer cajero del día debe abrirla</small>
+                    {% endif %}
+                </span>
+                {% if jornada %}{% icono "check" %}{% endif %}
+            </div>
+            <div>
+                <span class="operation-icon">{% icono "caja" %}</span>
+                <span>
+                    {% if caja_activa %}
+                        <strong>Mi caja</strong>
+                        <small>Fondo inicial {{ caja_activa.monto_inicial|pesos }}{% if es_admin %} · Efectivo esperado {{ caja_activa.efectivo_esperado|pesos }}{% endif %}</small>
+                    {% else %}
+                        <strong>Sin caja abierta</strong>
+                        <small>No tienes una caja abierta en esta jornada</small>
+                    {% endif %}
+                </span>
+                {% if caja_activa %}{% icono "check" %}{% endif %}
+            </div>
+            {% if es_admin and jornada %}
+            <div>
+                <span class="operation-icon">{% icono "historial" %}</span>
+                <span>
+                    <strong>Cierre del día</strong>
+                    <small>Cuando todas las cajas estén cerradas</small>
+                </span>
+                <a href="{% url 'cerrar_jornada' %}" class="text-button">Cerrar jornada</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="section-title">
+        <div>
+            <span>Atajos del turno</span>
+            <h3>Accesos rápidos</h3>
+        </div>
+    </div>
+    <div class="quick-grid">
+        {% if es_admin or es_cajero or es_mesero %}
+        <a href="{% url 'nueva_venta' %}">
+            {% animal "jirafa" %}
+            <span><strong>Registrar venta</strong><small>Venta rápida o en mesa</small></span>
+            <b>→</b>
+        </a>
+        <a href="{% url 'mesas' %}">
+            {% animal "elefante" %}
+            <span><strong>Ver mesas</strong><small>Disponibilidad del restaurante</small></span>
+            <b>→</b>
+        </a>
+        {% endif %}
+        <a href="{% url 'tickets' %}">
+            {% animal "cebra" %}
+            <span><strong>Tickets</strong><small>Cocina y barra</small></span>
+            <b>→</b>
+        </a>
+        {% if es_admin %}
+        <a href="{% url 'reportes' %}">
+            {% animal "mono" %}
+            <span><strong>Reportes</strong><small>Resultados del día</small></span>
+            <b>→</b>
+        </a>
+        {% elif es_cajero or es_mesero %}
+        <a href="{% url 'ventas_jornada' %}">
+            {% animal "mono" %}
+            <span><strong>Ventas del día</strong><small>Consultar y cobrar</small></span>
+            <b>→</b>
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block titulo %}Productos · Parque Safari{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Productos</h1>
+    <a href="{% url 'crear_producto' %}" class="btn btn-safari">
+        Nuevo producto
+    </a>
+</div>
+
+<div class="tarjeta p-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Precio</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.codigo|default:"—" }}</td>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.categoria|default:"—" }}</td>
+                    <td>{{ producto.get_tipo_display }}</td>
+                    <td class="text-end">{{ producto.precio|pesos }}</td>
+                    <td>
+                        {% if producto.activo %}
+                            <span class="badge bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'editar_producto' producto.id %}"
+                           class="btn btn-sm btn-outline-secondary">
+                            Editar
+                        </a>
+                        <form method="post" class="d-inline"
+                              action="{% url 'desactivar_producto' producto.id %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+                                {% if producto.activo %}Desactivar{% else %}Activar{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-muted">
+                        No hay productos registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

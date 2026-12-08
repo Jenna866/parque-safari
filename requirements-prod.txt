@@ -1,0 +1,5 @@
+-r requirements.txt
+gunicorn==23.0.0
+whitenoise==6.9.0
+mysqlclient>=2.2.1
+pymongo>=4.10.1
